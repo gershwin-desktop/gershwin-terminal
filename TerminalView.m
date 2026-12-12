@@ -1023,6 +1023,10 @@ static void set_foreground(NSGraphicsContext *gc, unsigned char color, unsigned 
     shouldDrawCursor = NO;
   }
 
+  if (_marked && curr_sb_position == 0) {
+    [self drawMarkedText];
+  }
+
   NSDebugLLog(@"draw", @"total_draw=%i", total_draw);
 
   draw_all = 1;
@@ -1565,6 +1569,11 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
 //--- Keyboard and Mouse events
 //------------------------------------------------------------------------------
 
+/* For the input methods, below. */
+@interface TerminalView (CursorCell)
+- (NSRect)_cursorCellRect;
+@end
+
 @implementation TerminalView (keyboard)
 
 - (void)resetCursorRects
@@ -1651,7 +1660,9 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
     return;
   }
 
-  [terminalParser handleKeyEvent:e];
+  if (![self composeKey:e]) {
+    [terminalParser handleKeyEvent:e];
+  }
 
   // Catch Retrun and Conrtol+C key press
   // ([s characterAtIndex:0] == 0x63 && ([e modifierFlags] & NSControlKeyMask))) - Control+C
@@ -1679,6 +1690,199 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
   [self blinkCursor];
   [self setNeedsDisplay:YES];
   return YES;
+}
+
+
+#pragma mark - Input methods
+
+/* An input method (NSInputManager's, such as NBInputMethod for Japanese)
+   composes text from several keys before it is sent. When one is in use,
+   keys go through -interpretKeyEvents: first. What it does with one
+   decides where the key goes: -insertText: with the key's own characters,
+   or -doCommandBySelector:, sends the key to the terminal as before (so
+   Control keys, arrows and function keys keep their escape sequences);
+   marked text is the composition, drawn over the cursor; other text is a
+   commit, sent as typed text. With GNUstep's own NSInputManager nothing
+   changes. */
+
+- (BOOL)composeKey:(NSEvent *)event
+{
+  NSInputManager *im = [NSInputManager currentInputManager];
+  if (im == nil || [im isMemberOfClass:[NSInputManager class]]) {
+    return NO;
+  }
+  /* Control keys are the shell's (GNUstep's key bindings would drop most),
+     but while composing, and Control-Space, the input methods' usual
+     on/off key. */
+  NSString *plain = [event charactersIgnoringModifiers];
+  if (([event modifierFlags] & NSControlKeyMask) && !_marked
+      && !([plain length] && [plain characterAtIndex:0] == ' ')) {
+    return NO;
+  }
+  NSEvent *outer = _currentKey;
+  BOOL outerHandled = _keyHandled;
+  _currentKey = event;
+  _keyHandled = NO;
+  [self interpretKeyEvents:[NSArray arrayWithObject:event]];
+  _currentKey = outer;
+  _keyHandled = outerHandled;
+  /* The input method has it: if it called nothing back, it used the key
+     itself (as its on/off key). */
+  return YES;
+}
+
+- (void)_markedTextChanged
+{
+  draw_all = 2;
+  [self setNeedsDisplay:YES];
+}
+
+- (void)insertText:(id)aString
+{
+  NSString *text = [aString isKindOfClass:[NSAttributedString class]] ? [aString string] : aString;
+  _keyHandled = YES;
+  if (!_marked && _currentKey && [text isEqual:[_currentKey characters]]) {
+    [terminalParser handleKeyEvent:_currentKey];
+    return;
+  }
+  if (_marked) {
+    DESTROY(_marked);
+    [self _markedTextChanged];
+  }
+  if ([text length]) {
+    [terminalParser sendString:text];
+  }
+}
+
+- (void)doCommandBySelector:(SEL)selector
+{
+  _keyHandled = YES;
+  if (_currentKey && !_marked) {
+    [terminalParser handleKeyEvent:_currentKey];
+  }
+}
+
+- (void)setMarkedText:(id)aString selectedRange:(NSRange)selRange
+{
+  _keyHandled = YES;
+  NSAttributedString *marked = [aString isKindOfClass:[NSAttributedString class]]
+                                   ? [aString copy]
+                                   : [[NSAttributedString alloc] initWithString:aString ? aString : @""];
+  DESTROY(_marked);
+  if ([marked length]) {
+    _marked = marked;
+    _markedSelection = selRange;
+  } else {
+    RELEASE(marked);
+  }
+  [self _markedTextChanged];
+}
+
+- (void)setMarkedText:(id)aString selectedRange:(NSRange)selRange replacementRange:(NSRange)r
+{
+  [self setMarkedText:aString selectedRange:selRange];
+}
+
+- (void)unmarkText
+{
+  if (!_marked) {
+    return;
+  }
+  NSString *text = AUTORELEASE([[_marked string] copy]);
+  DESTROY(_marked);
+  [self _markedTextChanged];
+  [terminalParser sendString:text];
+}
+
+- (BOOL)hasMarkedText
+{
+  return _marked != nil;
+}
+
+- (NSRange)markedRange
+{
+  return _marked ? NSMakeRange(0, [_marked length]) : NSMakeRange(NSNotFound, 0);
+}
+
+- (NSAttributedString *)attributedSubstringFromRange:(NSRange)range
+{
+  return nil;
+}
+
+- (NSUInteger)characterIndexForPoint:(NSPoint)point
+{
+  return NSNotFound;
+}
+
+- (NSArray *)validAttributesForMarkedText
+{
+  return [NSArray arrayWithObjects:NSUnderlineStyleAttributeName, NSBackgroundColorAttributeName, nil];
+}
+
+- (NSInteger)conversationIdentifier
+{
+  return (NSInteger)self;
+}
+
+/* The cursor's cell, on the screen: the input method puts its candidate
+   list under it. */
+- (NSRect)firstRectForCharacterRange:(NSRange)range
+{
+  if (![self window]) {
+    return NSZeroRect;
+  }
+  NSRect r = [self convertRect:[self _cursorCellRect] toView:nil];
+  return [[self window] convertRectToScreen:r];
+}
+
+/* Columns a character takes: two for East Asian wide ones. */
+static int marked_char_width(unichar c)
+{
+  return ((c >= 0x1100 && c <= 0x115F) || (c >= 0x2E80 && c <= 0xA4CF) || (c >= 0xAC00 && c <= 0xD7A3)
+          || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFE30 && c <= 0xFE4F) || (c >= 0xFF00 && c <= 0xFF60)
+          || (c >= 0xFFE0 && c <= 0xFFE6))
+             ? 2
+             : 1;
+}
+
+/* The composition over the cursor, cell by cell (wrapping at the right
+   edge), on the terminal's background, underlined; the part the input
+   method marks thick (the segment being converted) in the selection
+   colours. */
+- (void)drawMarkedText
+{
+  NSString *string = [_marked string];
+  int col = cursor_x, row = cursor_y;
+  NSUInteger i, n = [string length];
+  NSColor *bgColor = [defaults windowBackgroundColor];
+  NSColor *fgColor = [defaults textNormalColor];
+  NSColor *selColor = [defaults windowSelectionColor];
+  for (i = 0; i < n; i++) {
+    unichar c = [string characterAtIndex:i];
+    int w = marked_char_width(c);
+    if (col + w > screen_width) {
+      col = 0;
+      row++;
+    }
+    if (row >= screen_height) {
+      break;
+    }
+    NSNumber *u = [_marked attribute:NSUnderlineStyleAttributeName atIndex:i effectiveRange:NULL];
+    BOOL focused = [u intValue] == NSUnderlineStyleThick;
+    NSRect cell = NSMakeRect(col * fx + border_x, (screen_height - 1 - row) * fy + border_y, w * fx, fy);
+    [(focused ? selColor : bgColor) set];
+    NSRectFill(cell);
+    [NSGraphicsContext saveGraphicsState];
+    NSRectClip(cell);
+    [[NSString stringWithCharacters:&c length:1]
+           drawAtPoint:NSMakePoint(NSMinX(cell), NSMinY(cell))
+        withAttributes:[NSDictionary dictionaryWithObjectsAndKeys:font, NSFontAttributeName, fgColor,
+                                                                   NSForegroundColorAttributeName, nil]];
+    [NSGraphicsContext restoreGraphicsState];
+    [fgColor set];
+    NSRectFill(NSMakeRect(NSMinX(cell), NSMinY(cell), NSWidth(cell), focused ? 2 : 1));
+    col += w;
+  }
 }
 
 @end
@@ -2110,6 +2314,12 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
 
 - (void)mouseDown:(NSEvent *)e
 {
+  /* A click while composing keeps what was composed. */
+  if (_marked) {
+    [self unmarkText];
+    [[NSInputManager currentInputManager] markedTextAbandoned:self];
+  }
+
   // Check if the click is on a URL — if so, open it in the browser
   NSPoint clickPoint = [self convertPoint:[e locationInWindow] fromView:nil];
   int clickCol = floor((clickPoint.x - border_x) / fx);

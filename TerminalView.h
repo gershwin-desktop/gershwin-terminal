@@ -162,6 +162,14 @@ struct selection_range {
   unsigned long actWin;
   unsigned long actAtom;
   NSTimeInterval actLast;
+
+  /* Input methods: the text being composed (drawn at the cursor), nil
+     when none; the key -interpretKeyEvents: is on, and whether something
+     took it. */
+  NSAttributedString *_marked;
+  NSRange _markedSelection;
+  NSEvent *_currentKey;
+  BOOL _keyHandled;
 }
 
 - initWithPreferences:(id)preferences;
