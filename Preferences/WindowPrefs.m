@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #import "WindowPrefs.h"
 #import "../TerminalWindow.h"
 
@@ -36,7 +37,7 @@
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"Window" owner:self];
+  TMLoadNib(@"Window", self);
 
   [[NSNotificationCenter defaultCenter] addObserver:self
                                            selector:@selector(showWindow)

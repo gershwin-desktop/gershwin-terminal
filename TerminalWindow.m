@@ -535,11 +535,11 @@ NSString *TerminalWindowSizeDidChangeNotification = @"TerminalWindowSizeDidChang
     if (FlipSideHasForegroundJob([tView foregroundProcessGroup], [tView shellPID])) {
       NSAlert *alert = [[NSAlert alloc] init];
 
-      [alert setMessageText:@"A program is still running in this terminal."];
-      [alert setInformativeText:@"Closing the window will end it."];
+      [alert setMessageText:NSLocalizedString(@"A program is still running in this terminal.", nil)];
+      [alert setInformativeText:NSLocalizedString(@"Closing the window will end it.", nil)];
       // The first button is the default one: Return must not end the work.
-      [alert addButtonWithTitle:@"Cancel"];
-      [alert addButtonWithTitle:@"Close"];
+      [alert addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
+      [alert addButtonWithTitle:NSLocalizedString(@"Close", nil)];
       [alert setAlertStyle:NSWarningAlertStyle];
       [alert beginSheetModalForWindow:win
                         modalDelegate:self
@@ -551,10 +551,10 @@ NSString *TerminalWindowSizeDidChangeNotification = @"TerminalWindowSizeDidChang
   }
   if ([tView isUserProgramRunning]) {
     NSAlert *alert = [[NSAlert alloc] init];
-    [alert setMessageText:@"A process is running in this terminal."];
-    [alert setInformativeText:@"Closing this window will terminate it. Are you sure?"];
-    [alert addButtonWithTitle:@"Close"];
-    [alert addButtonWithTitle:@"Cancel"];
+    [alert setMessageText:NSLocalizedString(@"A process is running in this terminal.", nil)];
+    [alert setInformativeText:NSLocalizedString(@"Closing this window will terminate it. Are you sure?", nil)];
+    [alert addButtonWithTitle:NSLocalizedString(@"Close", nil)];
+    [alert addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
     [alert setAlertStyle:NSWarningAlertStyle];
     NSInteger result = [alert runModal];
     [alert release];

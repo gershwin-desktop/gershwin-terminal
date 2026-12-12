@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #include "TitleBarPrefs.h"
 #import "../TerminalWindow.h"
 
@@ -30,7 +31,7 @@
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"TitleBar" owner:self];
+  TMLoadNib(@"TitleBar", self);
 
   return self;
 }
@@ -101,17 +102,17 @@
   }
   if (elementsMask & TitleBarFileName) {
     if ([title length] == 0) {
-      title = [NSString stringWithFormat:@"%@ ", (twc == nil) ? @"Default" : [twc fileName]];
+      title = [NSString stringWithFormat:@"%@ ", (twc == nil) ? NSLocalizedString(@"Default", nil) : [twc fileName]];
     } else {
       title =
-          [title stringByAppendingFormat:@"\u2014 %@ ", (twc == nil) ? @"Default" : [twc fileName]];
+          [title stringByAppendingFormat:@"\u2014 %@ ", (twc == nil) ? NSLocalizedString(@"Default", nil) : [twc fileName]];
     }
   }
   if (elementsMask & TitleBarXTermTitle) {
     if ([title length] == 0) {
-      title = [NSString stringWithFormat:@"%@", @"Shell Title"];
+      title = [NSString stringWithFormat:@"%@", NSLocalizedString(@"Shell Title", nil)];
     } else {
-      title = [title stringByAppendingFormat:@"\u2014 %@", @"Shell Title"];
+      title = [title stringByAppendingFormat:@"\u2014 %@", NSLocalizedString(@"Shell Title", nil)];
     }
   }
 

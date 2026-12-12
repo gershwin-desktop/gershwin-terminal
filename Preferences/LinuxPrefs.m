@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #include "LinuxPrefs.h"
 
 static NSString *characterSet;
@@ -44,7 +45,7 @@ static character_set_choice_t cs_choices[] = {{@"UTF-8",      __(@"Unicode")},
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"Linux" owner:self];
+  TMLoadNib(@"Linux", self);
 
   return self;
 }
@@ -58,9 +59,9 @@ static character_set_choice_t cs_choices[] = {{@"UTF-8",      __(@"Unicode")},
   for (i = 0, c = cs_choices; c->display_name; i++, c++) {
     NSString *title;
     if (c->name) {
-      title = [NSString stringWithFormat:@"%@ (%@)", c->display_name, c->name];
+      title = [NSString stringWithFormat:@"%@ (%@)", NSLocalizedString(c->display_name, nil), c->name];
     } else {
-      title = c->display_name;
+      title = NSLocalizedString(c->display_name, nil);
     }
     [charsetBtn addItemWithTitle:title];
   }

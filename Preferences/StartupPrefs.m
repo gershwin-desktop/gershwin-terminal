@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #include "StartupPrefs.h"
 
 @implementation StartupPrefs
@@ -30,7 +31,7 @@
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"Startup" owner:self];
+  TMLoadNib(@"Startup", self);
 
   return self;
 }
@@ -75,7 +76,7 @@
 
   [panel setCanChooseDirectories:NO];
   [panel setAllowsMultipleSelection:NO];
-  [panel setTitle:@"Set Startup File"];
+  [panel setTitle:NSLocalizedString(@"Set Startup File", nil)];
   [panel setShowsHiddenFiles:NO];
 
   if ((sessionDir = [Defaults sessionsDirectory]) == nil)

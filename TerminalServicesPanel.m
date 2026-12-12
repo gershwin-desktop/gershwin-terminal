@@ -8,6 +8,7 @@
   of the License. See COPYING or main.m for more information.
 */
 
+#import "TMLocalize.h"
 #import "Defaults.h"
 #import "TerminalServices.h"
 #import "TerminalServicesPanel.h"
@@ -105,7 +106,7 @@
 {
   self = [super init];
   if (panel == nil) {
-    if ([NSBundle loadNibNamed:@"TerminalServices" owner:self] == NO) {
+    if (TMLoadNib(@"TerminalServices", self) == NO) {
       NSDebugLLog(@"term", @"Error loading NIB TerminalServices");
       return self;
     }
@@ -148,9 +149,9 @@
   [self updateOutputMatrix];
   [self updateShellMatrix];
 
-  [commandTF setToolTip:@"If selection is to be placed on the command line, \nyou can mark the "
+  [commandTF setToolTip:NSLocalizedString(@"If selection is to be placed on the command line, \nyou can mark the "
                         @"place to put it at with '%s' \n(otherwise it will be appended to the "
-                        @"command line). \nYou can use '%%' to get a real '%'."];
+                        @"command line). \nYou can use '%%' to get a real '%'.", nil)];
 
   [panel setDefaultButtonCell:[okBtn cell]];
 
@@ -325,11 +326,11 @@
 - (void)updateOutputMatrix
 {
   if ([executeTypeBtn indexOfSelectedItem] == EXEC_IN_BACKGROUND) {
-    [[outputMatrix cellWithTag:0] setTitle:@"Discard Output"];
-    [[outputMatrix cellWithTag:1] setTitle:@"Return Output"];
+    [[outputMatrix cellWithTag:0] setTitle:NSLocalizedString(@"Discard Output", nil)];
+    [[outputMatrix cellWithTag:1] setTitle:NSLocalizedString(@"Return Output", nil)];
   } else {
-    [[outputMatrix cellWithTag:0] setTitle:@"Idle Window"];
-    [[outputMatrix cellWithTag:1] setTitle:@"New Window"];
+    [[outputMatrix cellWithTag:0] setTitle:NSLocalizedString(@"Idle Window", nil)];
+    [[outputMatrix cellWithTag:1] setTitle:NSLocalizedString(@"New Window", nil)];
   }
 }
 - (void)updateShellMatrix
@@ -381,9 +382,9 @@
 
     for (NSString *s in serviceList) {
       if ([s isEqualToString:sName]) {
-        NSRunAlertPanel(@"Terminal Services",
-                         @"Service with name \"%@\" already exist."
-                         @" Choose another name for service please.",
+        NSRunAlertPanel(NSLocalizedString(@"Terminal Services", nil),
+                         NSLocalizedString(@"Service with name \"%@\" already exist."
+                         @" Choose another name for service please.", nil),
                          @"OK", nil, nil, sName);
         // TODO: in GNUstep/Workspace. Why focus is not returned to
         // the last key window by default?
@@ -521,7 +522,7 @@
 {
   NSSavePanel *savePanel = [NSSavePanel savePanel];
 
-  [savePanel setTitle:@"Save Services"];
+  [savePanel setTitle:NSLocalizedString(@"Save Services", nil)];
   [savePanel setShowsHiddenFiles:NO];
 
   // Accessory view

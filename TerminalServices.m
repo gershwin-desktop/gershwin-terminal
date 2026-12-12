@@ -8,6 +8,7 @@
   of the License. See COPYING or main.m for more information.
 */
 
+#import "TMLocalize.h"
 #import <AppKit/AppKit.h>
 
 #import "TerminalServices.h"
@@ -26,10 +27,10 @@ static NSDictionary *servicesDictionary = nil;
 
   udServices = [[NSUserDefaults standardUserDefaults] dictionaryForKey:@"TerminalServices"];
   if (udServices == nil && servicesDictionary == nil) {  // no defs, no decision
-    if (NSRunAlertPanel(@"Terminal Services",
-                         @"No services are define. "
-                         @"Would you like to load a set of example services?",
-                         @"Load Examples", @"Don't Load", nil) == NSOKButton) {
+    if (NSRunAlertPanel(NSLocalizedString(@"Terminal Services", nil),
+                         NSLocalizedString(@"No services are define. "
+                         @"Would you like to load a set of example services?", nil),
+                         NSLocalizedString(@"Load Examples", nil), NSLocalizedString(@"Don't Load", nil), nil) == NSOKButton) {
       NSString *dPath = [[NSBundle mainBundle] pathForResource:@"ExampleServices" ofType:@"svcs"];
       servicesDictionary = [[[NSDictionary dictionaryWithContentsOfFile:dPath]
           objectForKey:@"TerminalServices"] copy];
@@ -132,11 +133,11 @@ static NSDictionary *servicesDictionary = nil;
     }
 
     if (![md objectForKey:@"NSSendTypes"] && ![md objectForKey:@"NSReturnTypes"]) {
-      NSRunAlertPanel(@"Terminal Services",
-                       @"Service with name '%@' has neither Send nor"
+      NSRunAlertPanel(NSLocalizedString(@"Terminal Services", nil),
+                       NSLocalizedString(@"Service with name '%@' has neither Send nor"
                         " Return values. Please specify '%%s' as command"
                         " parameter or 'Return Output' in 'Execution' block. "
-                        "Services file was not saved.",
+                        "Services file was not saved.", nil),
                        @"OK", nil, nil, name);
       DESTROY(md);
       DESTROY(a);
@@ -434,7 +435,7 @@ static NSDictionary *servicesDictionary = nil;
   int result;
 
   if (addArgsPanel == nil) {
-    if ([NSBundle loadNibNamed:@"AddArguments" owner:self] == NO) {
+    if (TMLoadNib(@"AddArguments", self) == NO) {
       NSDebugLLog(@"term", @"Error loading NIB AddArguments");
       return nil;
     }
