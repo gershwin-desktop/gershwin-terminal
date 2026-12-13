@@ -170,6 +170,8 @@ struct selection_range {
   NSRange _markedSelection;
   NSEvent *_currentKey;
   BOOL _keyHandled;
+  BOOL _keySent;          // a callback already sent the key itself to the terminal
+  BOOL _abandonPending;   // tell the input method once its callback has returned
 }
 
 - initWithPreferences:(id)preferences;

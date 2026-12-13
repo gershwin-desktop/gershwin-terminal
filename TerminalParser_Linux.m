@@ -1649,6 +1649,14 @@ static unsigned char color_table[] = {0, 4, 2, 6, 1, 5, 3, 7, 8, 12, 10, 14, 9, 
     unsigned char buf;
     for (i = 0; i < l; i++) {
       ucs = [s characterAtIndex:i];
+      /* Only Latin-1 can be sent without iconv: a surrogate pair is one
+         character that cannot, so one beep. */
+      if (ucs >= 0xD800 && ucs <= 0xDBFF && i + 1 < l) {
+        unichar low = [s characterAtIndex:i + 1];
+        if (low >= 0xDC00 && low <= 0xDFFF) {
+          i++;
+        }
+      }
       if (ucs < 256) {
         buf = ucs;
         [ts ts_sendCString:(const char *)&buf length:1];

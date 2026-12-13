@@ -137,6 +137,7 @@ NSString *TerminalViewSizeDidChangeNotification = @"TerminalViewSizeDidChange";
 /* The input methods' part, below; used from the other categories too. */
 @interface TerminalView (InputMethod)
 - (void)endComposition:(BOOL)commit;
+- (void)tellInputManagerCompositionEnded;
 - (void)_markedTextChanged;
 - (void)drawMarkedText;
 @end
@@ -1727,12 +1728,22 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
   BOOL wasComposing = (_marked != nil);
   NSEvent *outer = _currentKey;
   BOOL outerHandled = _keyHandled;
+  BOOL outerSent = _keySent;
   _currentKey = event;
   _keyHandled = NO;
+  _keySent = NO;
   [self interpretKeyEvents:[NSArray arrayWithObject:event]];
   BOOL handled = _keyHandled;
+  BOOL sent = _keySent;
   _currentKey = outer;
   _keyHandled = outerHandled;
+  _keySent = outerSent;
+  /* A composition ended during the input method's own callback: it is told
+     now that the callback has returned, not from inside it. */
+  if (_abandonPending && _currentKey == nil) {
+    _abandonPending = NO;
+    [self tellInputManagerCompositionEnded];
+  }
   /* An input method that called nothing back used the key itself, as its
      on/off key for instance.  A key the terminal needs (Escape, Tab,
      Return, arrows, function keys) is not left with it outside a
@@ -1742,10 +1753,12 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
   }
   /* A key that signals the program (Control-C, -D, -Z, -\) reaches it
      during a composition too, whether the input method committed on it or
-     kept it: what was composed is sent first. */
+     kept it: what was composed is sent first.  Once: if the input method
+     passed the key on (NBInputMethod commits, then does), it has been sent
+     already. */
   if (wasComposing && [self isSignalKey:event]) {
     [self endComposition:YES];
-    return NO;
+    return sent;
   }
   return YES;
 }
@@ -1785,6 +1798,15 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
     DESTROY(_marked);
     [self _markedTextChanged];
   }
+  if (_currentKey) {
+    _abandonPending = YES;
+  } else {
+    [self tellInputManagerCompositionEnded];
+  }
+}
+
+- (void)tellInputManagerCompositionEnded
+{
   NSInputManager *im = [NSInputManager currentInputManager];
   if ([im respondsToSelector:@selector(markedTextAbandoned:)]) {
     [im markedTextAbandoned:self];
@@ -1808,12 +1830,16 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
       && ([text isEqual:[_currentKey characters]]
           || (([_currentKey modifierFlags] & NSControlKeyMask)
               && [text isEqual:[_currentKey charactersIgnoringModifiers]]))) {
+    _keySent = YES;
     [terminalParser handleKeyEvent:_currentKey];
     return;
   }
   if (_marked) {
     DESTROY(_marked);
     [self _markedTextChanged];
+  }
+  if (_currentKey && [text isEqual:[_currentKey characters]]) {
+    _keySent = YES;
   }
   if ([text length]) {
     [terminalParser sendString:text];
@@ -1832,6 +1858,7 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
   if (_marked) {
     [self endComposition:YES];
   }
+  _keySent = YES;
   [terminalParser handleKeyEvent:_currentKey];
 }
 
@@ -2120,6 +2147,13 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
   struct selection_range s;
   s.location = s.length = 0;
   [self _setSelection:s];
+}
+
+/* A middle click commits too, as the other buttons do. */
+- (void)otherMouseDown:(NSEvent *)event
+{
+  [self endComposition:YES];
+  [super otherMouseDown:event];
 }
 
 // Context menu on right-click
@@ -2721,12 +2755,13 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
 
 - (void)closeProgram
 {
-  /* Nothing is left to send a composition to. */
+  /* Nothing is left to send a composition to; the input method is told. */
   if (_marked) {
     DESTROY(_marked);
     if ([self window]) {
       [self _markedTextChanged];
     }
+    [self tellInputManagerCompositionEnded];
   }
   if (master_fd == -1)
     return;
