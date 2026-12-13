@@ -6,7 +6,9 @@ static NSString *
 TMString (NSString *s)
 {
   if ([s length] == 0)
-    return s;
+    {
+      return s;
+    }
   return [[NSBundle mainBundle] localizedStringForKey: s value: s table: nil];
 }
 
@@ -18,11 +20,15 @@ TMLocalizeCell (NSCell *cell)
       NSButtonCell *b = (NSButtonCell *)cell;
       [b setTitle: TMString ([b title])];
       if ([[b alternateTitle] length] > 0)
-        [b setAlternateTitle: TMString ([b alternateTitle])];
+        {
+          [b setAlternateTitle: TMString ([b alternateTitle])];
+        }
     }
   else if ([cell isKindOfClass: [NSTextFieldCell class]]
            && ![cell isEditable] && [cell type] == NSTextCellType)
-    [cell setStringValue: TMString ([cell stringValue])];
+    {
+      [cell setStringValue: TMString ([cell stringValue])];
+    }
 }
 
 static void
@@ -35,10 +41,14 @@ TMLocalizeMenu (NSMenu *menu)
   while ((item = [e nextObject]) != nil)
     {
       if ([item isSeparatorItem])
-        continue;
+        {
+          continue;
+        }
       [item setTitle: TMString ([item title])];
       if ([item hasSubmenu])
-        TMLocalizeMenu ([item submenu]);
+        {
+          TMLocalizeMenu ([item submenu]);
+        }
     }
 }
 
@@ -49,7 +59,9 @@ TMLocalizeView (NSView *view)
   id sub;
 
   if ([[view toolTip] length] > 0)
-    [view setToolTip: TMString ([view toolTip])];
+    {
+      [view setToolTip: TMString ([view toolTip])];
+    }
 
   if ([view isKindOfClass: [NSPopUpButton class]])
     {
@@ -57,22 +69,30 @@ TMLocalizeView (NSView *view)
       NSInteger i;
 
       for (i = 0; i < [p numberOfItems]; i++)
-        [[p itemAtIndex: i] setTitle: TMString ([[p itemAtIndex: i] title])];
+        {
+          [[p itemAtIndex: i] setTitle: TMString ([[p itemAtIndex: i] title])];
+        }
       [p synchronizeTitleAndSelectedItem];
     }
   else if ([view isKindOfClass: [NSMatrix class]])
     {
       e = [[(NSMatrix *)view cells] objectEnumerator];
       while ((sub = [e nextObject]) != nil)
-        TMLocalizeCell (sub);
+        {
+          TMLocalizeCell (sub);
+        }
     }
   else if ([view isKindOfClass: [NSControl class]])
     {
       if ([(NSControl *)view cell] != nil)
-        TMLocalizeCell ([(NSControl *)view cell]);
+        {
+          TMLocalizeCell ([(NSControl *)view cell]);
+        }
     }
   else if ([view isKindOfClass: [NSBox class]])
-    [(NSBox *)view setTitle: TMString ([(NSBox *)view title])];
+    {
+      [(NSBox *)view setTitle: TMString ([(NSBox *)view title])];
+    }
   else if ([view isKindOfClass: [NSTabView class]])
     {
       e = [[(NSTabView *)view tabViewItems] objectEnumerator];
@@ -95,23 +115,31 @@ TMLocalizeView (NSView *view)
 
   e = [[view subviews] objectEnumerator];
   while ((sub = [e nextObject]) != nil)
-    TMLocalizeView (sub);
+    {
+      TMLocalizeView (sub);
+    }
 }
 
 void
 TMLocalize (id object)
 {
   if (object == nil)
-    return;
+    {
+      return;
+    }
   if ([object isKindOfClass: [NSMenu class]])
-    TMLocalizeMenu (object);
+    {
+      TMLocalizeMenu (object);
+    }
   else if ([object isKindOfClass: [NSWindow class]])
     {
       [object setTitle: TMString ([object title])];
       TMLocalizeView ([object contentView]);
     }
   else if ([object isKindOfClass: [NSView class]])
-    TMLocalizeView (object);
+    {
+      TMLocalizeView (object);
+    }
 }
 
 BOOL
@@ -125,9 +153,13 @@ TMLoadNib (NSString *name, id owner)
   id object;
 
   if (path == nil)
-    path = [[NSBundle mainBundle] pathForResource: name ofType: @"gorm"];
+    {
+      path = [[NSBundle mainBundle] pathForResource: name ofType: @"gorm"];
+    }
   if (path == nil)
-    return [NSBundle loadNibNamed: name owner: owner];
+    {
+      return [NSBundle loadNibNamed: name owner: owner];
+    }
 
   table = [NSDictionary dictionaryWithObjectsAndKeys:
                           owner, NSNibOwner,
@@ -135,16 +167,24 @@ TMLoadNib (NSString *name, id owner)
   NSArray *before = [NSArray arrayWithArray: [NSApp windows]];
 
   if (![bundle loadNibFile: path externalNameTable: table withZone: [owner zone]])
-    return NO;
+    {
+      return NO;
+    }
 
   /* The top-level objects, and every window the gorm created, in case
      the loader does not fill NSNibTopLevelObjects. */
   e = [top objectEnumerator];
   while ((object = [e nextObject]) != nil)
-    TMLocalize (object);
+    {
+      TMLocalize (object);
+    }
   e = [[NSApp windows] objectEnumerator];
   while ((object = [e nextObject]) != nil)
-    if (![before containsObject: object] && ![top containsObject: object])
-      TMLocalize (object);
+    {
+      if (![before containsObject: object] && ![top containsObject: object])
+        {
+          TMLocalize (object);
+        }
+    }
   return YES;
 }
