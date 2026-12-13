@@ -1623,6 +1623,15 @@ static unsigned char color_table[] = {0, 4, 2, 6, 1, 5, 3, 7, 8, 12, 10, 14, 9, 
 
     for (i = 0; i < l; i++) {
       ucs = [s characterAtIndex:i];
+      /* A surrogate pair is one character outside the BMP (an emoji, CJK
+         Extension B): converted one half at a time, iconv refused both. */
+      if (ucs >= 0xD800 && ucs <= 0xDBFF && i + 1 < l) {
+        unichar low = [s characterAtIndex:i + 1];
+        if (low >= 0xDC00 && low <= 0xDFFF) {
+          ucs = 0x10000 + ((ucs - 0xD800) << 10) + (low - 0xDC00);
+          i++;
+        }
+      }
       ucs = htonl(ucs);
 
       inp = (char *)&ucs;
