@@ -34,6 +34,7 @@
   BOOL isAppAutoLaunched;
   // Launched with -FlipSideDirectory and -FlipSideParent (see FlipSide.h).
   BOOL isFlipSide;
+  BOOL openedFolderAtLaunch;
 
   BOOL quitPanelOpen;
 
@@ -67,6 +68,7 @@
 - (BOOL)isProgramClean:(NSString *)program;
 - (TerminalWindowController *)newWindow;
 - (TerminalWindowController *)newWindowWithShell;
+- (TerminalWindowController *)newWindowWithShellInDirectory:(NSString *)directory;
 - (TerminalWindowController *)newFlipSideWindowWithParent:(unsigned long)parentWindowId
                                                directory:(NSString *)directory;
 - (TerminalWindowController *)newWindowWithPreferences:(id)defs startupFile:(NSString *)path;

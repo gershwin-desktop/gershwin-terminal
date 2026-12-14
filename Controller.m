@@ -28,6 +28,7 @@
 
 #import "Controller.h"
 #import "ShellList.h"
+#import "FolderPath.h"
 
 //-----------------------------------------------------------------------------
 // Child shells management
@@ -546,7 +547,9 @@
     return;
   }
 
-  switch ([[Defaults shared] startupAction]) {
+  // The default startup window would sit next to the folder we were launched
+  // to open.
+  switch (openedFolderAtLaunch ? OnStartDoNothing : [[Defaults shared] startupAction]) {
     case OnStartCreateShell:
       twc = [self newWindowWithShell];
       [twc showWindow:self];
@@ -653,9 +656,26 @@
 
 - (BOOL)application:(NSApplication *)sender openFile:(NSString *)filename
 {
+  NSString *directory;
+  TerminalWindowController *twc;
+
   if ([[filename pathExtension] isEqualToString:@"term"]) {
     [self openStartupFile:filename];
+    return YES;
   }
+
+  directory = TerminalDirectoryForOpenPath(filename);
+  if (directory == nil) {
+    return NO;
+  }
+  twc = [self newWindowWithShellInDirectory:directory];
+  if (twc == nil) {
+    return NO;
+  }
+  [twc showWindow:self];
+  // Opening happens before applicationDidFinishLaunching: when the open
+  // itself launched us; the folder window must then be the only one.
+  openedFolderAtLaunch = YES;
   return YES;
 }
 
@@ -912,13 +932,20 @@
 // Create default terminal window (Shell->New menu item, on app startup)
 - (TerminalWindowController *)newWindowWithShell
 {
+  return [self newWindowWithShellInDirectory:nil];
+}
+
+// Same as newWindowWithShell, with the shell started in directory (nil: the
+// default directory).
+- (TerminalWindowController *)newWindowWithShellInDirectory:(NSString *)directory
+{
   TerminalWindowController *twc = [self newWindow];
   int pid;
 
   if (twc == nil)
     return nil;
 
-  pid = [[twc terminalView] runShell];
+  pid = [[twc terminalView] runShellInDirectory:directory];
   [windows setObject:twc forKey:[NSString stringWithFormat:@"%i", pid]];
 
   return twc;

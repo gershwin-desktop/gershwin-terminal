@@ -6,7 +6,7 @@ include $(GNUSTEP_MAKEFILES)/common.make
 
 GNUSTEP_OBJ_DIR=./obj
 
-TEST_TOOL_NAME =  t_FlipSide t_Selection t_ShellList t_WindowScale
+TEST_TOOL_NAME =  t_FlipSide t_FolderPath t_Selection t_ShellList t_WindowScale
 
 ADDITIONAL_CPPFLAGS += -I$(GNUSTEP_MAKEFILES)/TestFramework
 
@@ -22,6 +22,7 @@ ADDITIONAL_OBJCCFLAGS += -Wno-deprecated
 
 
 t_FlipSide_OBJC_FILES=t_FlipSide.m
+t_FolderPath_OBJC_FILES=t_FolderPath.m
 t_Selection_OBJC_FILES=t_Selection.m
 t_ShellList_OBJC_FILES=t_ShellList.m
 t_WindowScale_OBJC_FILES=t_WindowScale.m
