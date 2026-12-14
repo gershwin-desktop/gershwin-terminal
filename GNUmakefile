@@ -31,6 +31,7 @@ Terminal_OBJC_FILES = \
 	\
 	TerminalWindow.m \
 	FlipSide.m \
+	ShellList.m \
 	TerminalView.m \
 	TerminalParser_Linux.m \
 	CharacterWidth.m \
@@ -40,7 +41,7 @@ Terminal_OBJC_FILES = \
 	TerminalFinder.m \
 	TerminalIcon.m \
 
-Terminal_LANGUAGES = English Japanese
+Terminal_LANGUAGES = English German Japanese
 Terminal_LOCALIZED_RESOURCE_FILES = \
 	Localizable.strings \
 	Terminal.gorm \

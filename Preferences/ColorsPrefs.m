@@ -24,7 +24,7 @@
 // <PrefsModule>
 + (NSString *)name
 {
-  return @"Colors";
+  return _(@"Colors");
 }
 
 - init

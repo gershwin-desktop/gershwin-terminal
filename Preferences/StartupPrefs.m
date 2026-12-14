@@ -24,7 +24,7 @@
 // <PrefsModule>
 + (NSString *)name
 {
-  return @"Startup";
+  return _(@"Startup");
 }
 
 - init
@@ -76,7 +76,7 @@
 
   [panel setCanChooseDirectories:NO];
   [panel setAllowsMultipleSelection:NO];
-  [panel setTitle:NSLocalizedString(@"Set Startup File", nil)];
+  [panel setTitle:_(@"Set Startup File")];
   [panel setShowsHiddenFiles:NO];
 
   if ((sessionDir = [Defaults sessionsDirectory]) == nil)

@@ -38,7 +38,7 @@ static character_set_choice_t cs_choices[] = {{@"UTF-8",      __(@"Unicode")},
 // <PrefsModule>
 + (NSString *)name
 {
-  return @"Linux Emulation";
+  return _(@"Linux Emulation");
 }
 
 - init

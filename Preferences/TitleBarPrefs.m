@@ -24,7 +24,7 @@
 
 + (NSString *)name
 {
-  return @"Title Bar";
+  return _(@"Title Bar");
 }
 
 - init
@@ -102,17 +102,17 @@
   }
   if (elementsMask & TitleBarFileName) {
     if ([title length] == 0) {
-      title = [NSString stringWithFormat:@"%@ ", (twc == nil) ? NSLocalizedString(@"Default", nil) : [twc fileName]];
+      title = [NSString stringWithFormat:@"%@ ", (twc == nil) ? _(@"Default") : [twc fileName]];
     } else {
       title =
-          [title stringByAppendingFormat:@"\u2014 %@ ", (twc == nil) ? NSLocalizedString(@"Default", nil) : [twc fileName]];
+          [title stringByAppendingFormat:@"\u2014 %@ ", (twc == nil) ? _(@"Default") : [twc fileName]];
     }
   }
   if (elementsMask & TitleBarXTermTitle) {
     if ([title length] == 0) {
-      title = [NSString stringWithFormat:@"%@", NSLocalizedString(@"Shell Title", nil)];
+      title = [NSString stringWithFormat:@"%@", _(@"Shell Title")];
     } else {
-      title = [title stringByAppendingFormat:@"\u2014 %@", NSLocalizedString(@"Shell Title", nil)];
+      title = [title stringByAppendingFormat:@"\u2014 %@", _(@"Shell Title")];
     }
   }
 

@@ -25,7 +25,7 @@
 // <PrefsModule>
 + (NSString *)name
 {
-  return @"Shell";
+  return _(@"Shell");
 }
 
 - init
@@ -43,7 +43,7 @@
 
   [shellPopup removeAllItems];
   [shellPopup addItemsWithTitles:[[NSApp delegate] shellList]];
-  [shellPopup addItemWithTitle:@"Command"];
+  [shellPopup addItemWithTitle:_(@"Command")];
 }
 
 // <PrefsModule>
@@ -62,7 +62,7 @@
     shellIndex = [shellPopup indexOfItemWithTitle:shellStr];
 
     if ([shellStr isEqualToString:@"Command"] || shellIndex == -1) {
-      [shellPopup selectItemWithTitle:@"Command"];
+      [shellPopup selectItemWithTitle:_(@"Command")];
       [commandField setStringValue:shellStr];
     } else {
       [shellPopup selectItemWithTitle:shellStr];
@@ -71,7 +71,7 @@
   }
 
   shellStr = [shellPopup titleOfSelectedItem];
-  if ([shellStr isEqualToString:@"Command"]) {
+  if ([shellStr isEqualToString:_(@"Command")]) {
     [loginShellBtn setEnabled:NO];
     [loginShellBtn setState:0];
 
@@ -99,7 +99,7 @@
   Defaults *defs = [[Preferences shared] mainWindowPreferences];
   NSString *shellStr = [shellPopup titleOfSelectedItem];
 
-  if ([shellStr isEqualToString:@"Command"]) {
+  if ([shellStr isEqualToString:_(@"Command")]) {
     [defs setShell:[commandField stringValue]];
     [defs setLoginShell:NO];
   } else {
@@ -127,7 +127,7 @@
   prefs = [[Defaults alloc] initEmpty];
 
   shellStr = [shellPopup titleOfSelectedItem];
-  if ([shellStr isEqualToString:@"Command"]) {
+  if ([shellStr isEqualToString:_(@"Command")]) {
     [prefs setShell:[commandField stringValue]];
     [prefs setLoginShell:NO];
   } else {

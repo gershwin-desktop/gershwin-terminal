@@ -58,18 +58,18 @@ static Defaults *shared = nil;
 
   if ([fm fileExistsAtPath:path isDirectory:&isDir]) {
     if (!isDir) {
-      NSRunAlertPanel(NSLocalizedString(@"Session Directory", nil),
-                       NSLocalizedString(@"%@ exists and not a directory.\n"
-                        "Check your home directory layout", nil),
-                       @"OK", nil, nil, path);
+      NSRunAlertPanel(_(@"Session Directory"),
+                       _(@"%@ exists and not a directory.\n"
+                        "Check your home directory layout"),
+                       _(@"OK"), nil, nil, path);
       return nil;
     }
   } else {
     if ([fm createDirectoryAtPath:path attributes:nil] == NO) {
-      NSRunAlertPanel(NSLocalizedString(@"Session Directory", nil),
-                       NSLocalizedString(@"Error occured while creating directory %@.\n"
-                        "Check your home directory layout", nil),
-                       @"OK", nil, nil, path);
+      NSRunAlertPanel(_(@"Session Directory"),
+                       _(@"Error occured while creating directory %@.\n"
+                        "Check your home directory layout"),
+                       _(@"OK"), nil, nil, path);
       return nil;
     }
   }

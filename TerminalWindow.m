@@ -21,6 +21,7 @@
 #include <X11/Xatom.h>
 #include <X11/Xutil.h>
 #import <GNUstepGUI/GSDisplayServer.h>
+#import <GNUstepGUI/GSTheme.h>
 
 #import "Controller.h"
 #import "Defaults.h"
@@ -71,6 +72,57 @@ NSString *TerminalWindowSizeDidChangeNotification = @"TerminalWindowSizeDidChang
 }
 @end
 
+// Asked the way the window manager asks: a theme that draws a grow box
+// says so, and its size, through these.
+@interface GSTheme (TerminalGrowBox)
+- (BOOL)resizeZoneHasGrowBox;
+- (CGFloat)resizeZoneGrowBoxSize;
+@end
+
+// Paints the strip right of the terminal view that the scroller leaves
+// free next to a wider grow box. The terminal view itself must stay out of
+// the grow box's column: it redraws without the grow box, a sibling above
+// it, being drawn again.
+@interface TerminalContentView : NSView
+{
+  NSColor *backgroundColor;
+}
+- (void)setBackgroundColor:(NSColor *)color;
+@end
+
+@implementation TerminalContentView
+- (void)dealloc
+{
+  [backgroundColor release];
+  [super dealloc];
+}
+- (void)setBackgroundColor:(NSColor *)color
+{
+  ASSIGN(backgroundColor, color);
+  [self setNeedsDisplay:YES];
+}
+- (void)drawRect:(NSRect)rect
+{
+  [backgroundColor set];
+  NSRectFill(rect);
+}
+@end
+
+// The grow box sits over the bottom right corner of the content view and
+// can be wider than the scroller, so the scroller has to end above it and
+// the text has to stay left of it.
+static CGFloat TerminalGrowBoxSize(void)
+{
+  GSTheme *theme = [GSTheme theme];
+
+  if ([theme respondsToSelector:@selector(resizeZoneHasGrowBox)] &&
+      [theme respondsToSelector:@selector(resizeZoneGrowBoxSize)] &&
+      [theme resizeZoneHasGrowBox]) {
+    return [theme resizeZoneGrowBoxSize];
+  }
+  return 0;
+}
+
 @implementation TerminalWindowController
 
 #define CONTENT_H_BORDER 4
@@ -80,11 +132,14 @@ NSString *TerminalWindowSizeDidChangeNotification = @"TerminalWindowSizeDidChang
 {
   // Scroller
   scrollerWidth = (scrollBackEnabled == YES) ? [NSScroller scrollerWidth] : 0;
+  // Room at the right edge for the scroller and the theme's grow box; the
+  // flip side is borderless and never gets a grow box.
+  CGFloat rightColumn = flipSide ? scrollerWidth : MAX(scrollerWidth, TerminalGrowBoxSize());
 
   // calc the rects for our window
-  winContentSize = NSMakeSize(charCellSize.width * terminalColumns + scrollerWidth + 1,
+  winContentSize = NSMakeSize(charCellSize.width * terminalColumns + rightColumn + 1,
                               charCellSize.height * terminalRows + 1);
-  winMinimumSize = NSMakeSize(charCellSize.width * MIN_COLUMNS + scrollerWidth + 1,
+  winMinimumSize = NSMakeSize(charCellSize.width * MIN_COLUMNS + rightColumn + 1,
                               charCellSize.height * MIN_LINES + 1);
   // add the borders to the size
   winContentSize.width += CONTENT_H_BORDER;
@@ -169,8 +224,9 @@ NSString *TerminalWindowSizeDidChangeNotification = @"TerminalWindowSizeDidChang
   // where origin and height change with every event) and leave the
   // terminal view with a stale or collapsed frame.
   containerView =
-      [[NSView alloc] initWithFrame:NSMakeRect(0, 0, winContentSize.width, winContentSize.height)];
+      [[TerminalContentView alloc] initWithFrame:NSMakeRect(0, 0, winContentSize.width, winContentSize.height)];
   [containerView setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
+  [(TerminalContentView *)containerView setBackgroundColor:[preferences windowBackgroundColor]];
 
   // Scroller (Create First but Do NOT Add to containerView Yet)
   scroller = [[NSScroller alloc] initWithFrame:NSMakeRect(0, 0, scrollerWidth, charCellSize.height)];
@@ -220,11 +276,16 @@ NSString *TerminalWindowSizeDidChangeNotification = @"TerminalWindowSizeDidChang
 {
   NSRect content = [[win contentView] frame];
   CGFloat scrollerW = (scrollBackEnabled == YES) ? scrollerWidth : 0;
+  // No grow box is drawn while the window shows no resize indicator (full
+  // screen), so the scroller then reaches the bottom.
+  CGFloat growBox = [win showsResizeIndicator] ? TerminalGrowBoxSize() : 0;
 
-  [tView setFrame:NSMakeRect(0, 0, content.size.width - scrollerW, content.size.height)];
+  [tView setFrame:NSMakeRect(0, 0, content.size.width - MAX(scrollerW, growBox),
+                             content.size.height)];
 
   if (scrollerW > 0) {
-    [scroller setFrame:NSMakeRect(content.size.width - scrollerW, 0, scrollerW, content.size.height)];
+    [scroller setFrame:NSMakeRect(content.size.width - scrollerW, growBox, scrollerW,
+                                  content.size.height - growBox)];
   }
 }
 
@@ -535,11 +596,11 @@ NSString *TerminalWindowSizeDidChangeNotification = @"TerminalWindowSizeDidChang
     if (FlipSideHasForegroundJob([tView foregroundProcessGroup], [tView shellPID])) {
       NSAlert *alert = [[NSAlert alloc] init];
 
-      [alert setMessageText:NSLocalizedString(@"A program is still running in this terminal.", nil)];
-      [alert setInformativeText:NSLocalizedString(@"Closing the window will end it.", nil)];
+      [alert setMessageText:_(@"A program is still running in this terminal.")];
+      [alert setInformativeText:_(@"Closing the window will end it.")];
       // The first button is the default one: Return must not end the work.
-      [alert addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
-      [alert addButtonWithTitle:NSLocalizedString(@"Close", nil)];
+      [alert addButtonWithTitle:_(@"Cancel")];
+      [alert addButtonWithTitle:_(@"Close")];
       [alert setAlertStyle:NSWarningAlertStyle];
       [alert beginSheetModalForWindow:win
                         modalDelegate:self
@@ -551,10 +612,10 @@ NSString *TerminalWindowSizeDidChangeNotification = @"TerminalWindowSizeDidChang
   }
   if ([tView isUserProgramRunning]) {
     NSAlert *alert = [[NSAlert alloc] init];
-    [alert setMessageText:NSLocalizedString(@"A process is running in this terminal.", nil)];
-    [alert setInformativeText:NSLocalizedString(@"Closing this window will terminate it. Are you sure?", nil)];
-    [alert addButtonWithTitle:NSLocalizedString(@"Close", nil)];
-    [alert addButtonWithTitle:NSLocalizedString(@"Cancel", nil)];
+    [alert setMessageText:_(@"A process is running in this terminal.")];
+    [alert setInformativeText:_(@"Closing this window will terminate it. Are you sure?")];
+    [alert addButtonWithTitle:_(@"Close")];
+    [alert addButtonWithTitle:_(@"Cancel")];
     [alert setAlertStyle:NSWarningAlertStyle];
     NSInteger result = [alert runModal];
     [alert release];
@@ -739,6 +800,7 @@ NSString *TerminalWindowSizeDidChangeNotification = @"TerminalWindowSizeDidChang
   if ([prefs objectForKey:CursorColorKey]) {
     [tView setCursorStyle:[prefs cursorStyle]];
     [tView updateColors:prefs];  // TODO
+    [(TerminalContentView *)[win contentView] setBackgroundColor:[prefs windowBackgroundColor]];
     [tView blinkCursor];
     [tView setNeedsDisplayInRect:[tView frame]];
 

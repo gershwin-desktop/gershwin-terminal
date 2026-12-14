@@ -25,7 +25,7 @@
 
 + (NSString *)name
 {
-  return @"Activity Monitor";
+  return _(@"Activity Monitor");
 }
 
 - (NSView *)view
