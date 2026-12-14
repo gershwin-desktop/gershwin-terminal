@@ -27,6 +27,7 @@
 #import "FlipSide.h"
 
 #import "Controller.h"
+#import "ShellList.h"
 
 //-----------------------------------------------------------------------------
 // Child shells management
@@ -863,38 +864,9 @@
 // Also in 'Program' mode window will never close despite the 'When Shell Exits'
 // preferences setting.
 
-- (BOOL)_noDuplicatesOf:(NSString *)string inside:(NSArray *)array
-{
-  for (NSString *s in array) {
-    if ([[s lastPathComponent] isEqualToString:[string lastPathComponent]]) {
-      return NO;
-    }
-  }
-  return YES;
-}
-// Fill in array with items from /etc/shells
-// Omit 'nologin' as shell and duplicates (/bin/sh and /usr/bin/sh are
-// duplicates).
 - (NSArray *)shellList
 {
-  NSString *etc_shells = [NSString stringWithContentsOfFile:@"/etc/shells"];
-  NSString *lString;
-  NSRange lRange;
-  NSUInteger index, stringLength = [etc_shells length];
-  NSMutableArray *shells = [[NSMutableArray alloc] init];
-
-  for (index = 0; index < stringLength;) {
-    lRange = [etc_shells lineRangeForRange:NSMakeRange(index, 0)];
-    lRange.length -= 1;  // Do not include new line char
-    lString = [etc_shells substringFromRange:lRange];
-    if ([lString rangeOfString:@"nologin"].location == NSNotFound &&
-        [self _noDuplicatesOf:lString inside:shells]) {
-      [shells addObject:lString];
-    }
-    index = lRange.location + lRange.length + 1;
-  }
-
-  return [shells autorelease];
+  return TerminalShellsFromList([NSString stringWithContentsOfFile:@"/etc/shells"]);
 }
 
 // For now it's only a shells

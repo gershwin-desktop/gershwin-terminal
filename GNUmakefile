@@ -30,6 +30,7 @@ Terminal_OBJC_FILES = \
 	\
 	TerminalWindow.m \
 	FlipSide.m \
+	ShellList.m \
 	TerminalView.m \
 	TerminalParser_Linux.m \
 	CharacterWidth.m \
