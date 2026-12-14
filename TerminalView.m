@@ -69,6 +69,7 @@
 #import "TerminalWindow.h"
 #import "TerminalView.h"
 #import "BoxDrawing.h"
+#import "CharacterWidth.h"
 
 #pragma mark - Definitions
 
@@ -132,6 +133,14 @@ NSString *TerminalViewSizeDidChangeNotification = @"TerminalViewSizeDidChange";
 //------------------------------------------------------------------------------
 //--- Scrolling
 //------------------------------------------------------------------------------
+
+/* The input methods' part, below; used from the other categories too. */
+@interface TerminalView (InputMethod)
+- (void)endComposition:(BOOL)commit;
+- (void)tellInputManagerCompositionEnded;
+- (void)_markedTextChanged;
+- (void)drawMarkedText;
+@end
 
 @implementation TerminalView (scrolling)
 
@@ -1023,6 +1032,10 @@ static void set_foreground(NSGraphicsContext *gc, unsigned char color, unsigned 
     shouldDrawCursor = NO;
   }
 
+  if (_marked && curr_sb_position == 0) {
+    [self drawMarkedText];
+  }
+
   NSDebugLLog(@"draw", @"total_draw=%i", total_draw);
 
   draw_all = 1;
@@ -1651,7 +1664,9 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
     return;
   }
 
-  [terminalParser handleKeyEvent:e];
+  if (![self composeKey:e]) {
+    [terminalParser handleKeyEvent:e];
+  }
 
   // Catch Retrun and Conrtol+C key press
   // ([s characterAtIndex:0] == 0x63 && ([e modifierFlags] & NSControlKeyMask))) - Control+C
@@ -1676,9 +1691,304 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
 
 - (BOOL)resignFirstResponder
 {
+  /* Focus going elsewhere keeps what was composed, as a click does. */
+  [self endComposition:YES];
   [self blinkCursor];
   [self setNeedsDisplay:YES];
   return YES;
+}
+
+
+#pragma mark - Input methods
+
+/* An input method (NSInputManager's, such as NBInputMethod for Japanese)
+   composes text from several keys before it is sent. When one is in use,
+   keys go through -interpretKeyEvents: first. What it does with one
+   decides where the key goes: -insertText: with the key's own characters,
+   or -doCommandBySelector:, sends the key to the terminal as before (so
+   Control keys, arrows and function keys keep their escape sequences);
+   marked text is the composition, drawn over the cursor; other text is a
+   commit, sent as typed text. With GNUstep's own NSInputManager nothing
+   changes. */
+
+- (BOOL)composeKey:(NSEvent *)event
+{
+  NSInputManager *im = [NSInputManager currentInputManager];
+  if (im == nil || [im isMemberOfClass:[NSInputManager class]]) {
+    return NO;
+  }
+  /* Control keys are the shell's (GNUstep's key bindings would drop most),
+     but while composing, and Control-Space, the input methods' usual
+     on/off key. */
+  NSString *plain = [event charactersIgnoringModifiers];
+  if (([event modifierFlags] & NSControlKeyMask) && !_marked
+      && !([plain length] && [plain characterAtIndex:0] == ' ')) {
+    return NO;
+  }
+  BOOL wasComposing = (_marked != nil);
+  NSEvent *outer = _currentKey;
+  BOOL outerHandled = _keyHandled;
+  BOOL outerSent = _keySent;
+  _currentKey = event;
+  _keyHandled = NO;
+  _keySent = NO;
+  [self interpretKeyEvents:[NSArray arrayWithObject:event]];
+  BOOL handled = _keyHandled;
+  BOOL sent = _keySent;
+  _currentKey = outer;
+  _keyHandled = outerHandled;
+  _keySent = outerSent;
+  /* A composition ended during the input method's own callback: it is told
+     now that the callback has returned, not from inside it. */
+  if (_abandonPending && _currentKey == nil) {
+    _abandonPending = NO;
+    [self tellInputManagerCompositionEnded];
+  }
+  /* An input method that called nothing back used the key itself, as its
+     on/off key for instance.  A key the terminal needs (Escape, Tab,
+     Return, arrows, function keys) is not left with it outside a
+     composition: the terminal gets it as before. */
+  if (!handled && !_marked && [self isTerminalKey:event]) {
+    return NO;
+  }
+  /* A key that signals the program (Control-C, -D, -Z, -\) reaches it
+     during a composition too, whether the input method committed on it or
+     kept it: what was composed is sent first.  Once: if the input method
+     passed the key on (NBInputMethod commits, then does), it has been sent
+     already. */
+  if (wasComposing && [self isSignalKey:event]) {
+    [self endComposition:YES];
+    return sent;
+  }
+  return YES;
+}
+
+- (BOOL)isSignalKey:(NSEvent *)event
+{
+  NSString *chars = [event characters];
+  if (!([event modifierFlags] & NSControlKeyMask) || [chars length] != 1) {
+    return NO;
+  }
+  unichar c = [chars characterAtIndex:0];
+  return c == 0x03 || c == 0x04 || c == 0x1A || c == 0x1C;
+}
+
+/* Keys that are terminal input rather than text: control characters,
+   Delete, and the function key range (arrows, F-keys, Home...). */
+- (BOOL)isTerminalKey:(NSEvent *)event
+{
+  NSString *chars = [event charactersIgnoringModifiers];
+  if ([chars length] == 0) {
+    return NO;
+  }
+  unichar c = [chars characterAtIndex:0];
+  return c < 0x20 || c == 0x7F || (c >= 0xF700 && c <= 0xF8FF);
+}
+
+/* Ends a composition: what was composed is sent (commit), or dropped when
+   there is nothing left to send it to; the input method is told. */
+- (void)endComposition:(BOOL)commit
+{
+  if (!_marked) {
+    return;
+  }
+  if (commit && master_fd != -1) {
+    [self unmarkText];
+  } else {
+    DESTROY(_marked);
+    [self _markedTextChanged];
+  }
+  if (_currentKey) {
+    _abandonPending = YES;
+  } else {
+    [self tellInputManagerCompositionEnded];
+  }
+}
+
+- (void)tellInputManagerCompositionEnded
+{
+  NSInputManager *im = [NSInputManager currentInputManager];
+  if ([im respondsToSelector:@selector(markedTextAbandoned:)]) {
+    [im markedTextAbandoned:self];
+  }
+}
+
+- (void)_markedTextChanged
+{
+  draw_all = 2;
+  [self setNeedsDisplay:YES];
+}
+
+- (void)insertText:(id)aString
+{
+  NSString *text = [aString isKindOfClass:[NSAttributedString class]] ? [aString string] : aString;
+  _keyHandled = YES;
+  /* The key itself, given back: the terminal sends it as before.  For a
+     Control key (Control-Space when the input method is off) that is the
+     key's own code, such as NUL, not the plain character. */
+  if (!_marked && _currentKey
+      && ([text isEqual:[_currentKey characters]]
+          || (([_currentKey modifierFlags] & NSControlKeyMask)
+              && [text isEqual:[_currentKey charactersIgnoringModifiers]]))) {
+    _keySent = YES;
+    [terminalParser handleKeyEvent:_currentKey];
+    return;
+  }
+  if (_marked) {
+    DESTROY(_marked);
+    [self _markedTextChanged];
+  }
+  if (_currentKey && [text isEqual:[_currentKey characters]]) {
+    _keySent = YES;
+  }
+  if ([text length]) {
+    [terminalParser sendString:text];
+  }
+}
+
+- (void)doCommandBySelector:(SEL)selector
+{
+  _keyHandled = YES;
+  if (!_currentKey) {
+    return;
+  }
+  /* The input method passed the key on while composing (Return, Escape,
+     Control-C...): the composition ends, so that such a key can always
+     break one, and the key goes to the terminal. */
+  if (_marked) {
+    [self endComposition:YES];
+  }
+  _keySent = YES;
+  [terminalParser handleKeyEvent:_currentKey];
+}
+
+- (void)setMarkedText:(id)aString selectedRange:(NSRange)selRange
+{
+  _keyHandled = YES;
+  NSAttributedString *marked = [aString isKindOfClass:[NSAttributedString class]]
+                                   ? [aString copy]
+                                   : [[NSAttributedString alloc] initWithString:aString ? aString : @""];
+  DESTROY(_marked);
+  if ([marked length]) {
+    _marked = marked;
+    _markedSelection = selRange;
+  } else {
+    RELEASE(marked);
+  }
+  [self _markedTextChanged];
+}
+
+- (void)setMarkedText:(id)aString selectedRange:(NSRange)selRange replacementRange:(NSRange)r
+{
+  [self setMarkedText:aString selectedRange:selRange];
+}
+
+- (void)unmarkText
+{
+  if (!_marked) {
+    return;
+  }
+  NSString *text = AUTORELEASE([[_marked string] copy]);
+  DESTROY(_marked);
+  [self _markedTextChanged];
+  [terminalParser sendString:text];
+}
+
+- (BOOL)hasMarkedText
+{
+  return _marked != nil;
+}
+
+- (NSRange)markedRange
+{
+  return _marked ? NSMakeRange(0, [_marked length]) : NSMakeRange(NSNotFound, 0);
+}
+
+- (NSAttributedString *)attributedSubstringFromRange:(NSRange)range
+{
+  return nil;
+}
+
+- (NSUInteger)characterIndexForPoint:(NSPoint)point
+{
+  return NSNotFound;
+}
+
+- (NSArray *)validAttributesForMarkedText
+{
+  return [NSArray arrayWithObject:NSUnderlineStyleAttributeName];
+}
+
+- (NSInteger)conversationIdentifier
+{
+  return (NSInteger)self;
+}
+
+/* A cell of the screen as drawMarkedText draws it, which is only done
+   when not scrolled back. */
+- (NSRect)markedCellAtColumn:(int)col row:(int)row width:(int)w
+{
+  return NSMakeRect(col * fx + border_x, (screen_height - 1 - row) * fy + border_y, w * fx, fy);
+}
+
+/* The cell the composition starts in, on the screen: the input method puts
+   its candidate list under it. */
+- (NSRect)firstRectForCharacterRange:(NSRange)range
+{
+  if (![self window]) {
+    return NSZeroRect;
+  }
+  NSRect r = [self convertRect:[self markedCellAtColumn:cursor_x row:cursor_y width:1] toView:nil];
+  return [[self window] convertRectToScreen:r];
+}
+
+/* The composition over the cursor, cell by cell (wrapping at the right
+   edge), on the terminal's background, underlined; the part the input
+   method marks thick (the segment being converted) in the selection
+   colors.  A character outside the BMP (a surrogate pair) is one
+   character, as wide as the terminal makes it. */
+- (void)drawMarkedText
+{
+  NSString *string = [_marked string];
+  int col = cursor_x, row = cursor_y;
+  NSUInteger i = 0, n = [string length];
+  NSColor *bgColor = [defaults windowBackgroundColor];
+  NSColor *fgColor = [defaults textNormalColor];
+  NSColor *selColor = [defaults windowSelectionColor];
+  while (i < n) {
+    NSRange seq = [string rangeOfComposedCharacterSequenceAtIndex:i];
+    uint32_t cp = [string characterAtIndex:i];
+    if (cp >= 0xD800 && cp <= 0xDBFF && i + 1 < n) {
+      unichar low = [string characterAtIndex:i + 1];
+      if (low >= 0xDC00 && low <= 0xDFFF) {
+        cp = 0x10000 + ((cp - 0xD800) << 10) + (low - 0xDC00);
+      }
+    }
+    int w = TerminalCharacterWidth(cp) > 1 ? 2 : 1;
+    if (col + w > screen_width) {
+      col = 0;
+      row++;
+    }
+    if (row >= screen_height) {
+      break;
+    }
+    NSNumber *u = [_marked attribute:NSUnderlineStyleAttributeName atIndex:i effectiveRange:NULL];
+    BOOL focused = [u intValue] == NSUnderlineStyleThick;
+    NSRect cell = [self markedCellAtColumn:col row:row width:w];
+    [(focused ? selColor : bgColor) set];
+    NSRectFill(cell);
+    [NSGraphicsContext saveGraphicsState];
+    NSRectClip(cell);
+    [[string substringWithRange:seq]
+           drawAtPoint:NSMakePoint(NSMinX(cell), NSMinY(cell))
+        withAttributes:[NSDictionary dictionaryWithObjectsAndKeys:font, NSFontAttributeName, fgColor,
+                                                                   NSForegroundColorAttributeName, nil]];
+    [NSGraphicsContext restoreGraphicsState];
+    [fgColor set];
+    NSRectFill(NSMakeRect(NSMinX(cell), NSMinY(cell), NSWidth(cell), focused ? 2 : 1));
+    col += w;
+    i = NSMaxRange(seq);
+  }
 }
 
 @end
@@ -1839,9 +2149,17 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
   [self _setSelection:s];
 }
 
+/* A middle click commits too, as the other buttons do. */
+- (void)otherMouseDown:(NSEvent *)event
+{
+  [self endComposition:YES];
+  [super otherMouseDown:event];
+}
+
 // Context menu on right-click
 - (void)rightMouseDown:(NSEvent *)event
 {
+  [self endComposition:YES];
   NSMenu *menu = [[NSMenu alloc] initWithTitle:@"Terminal Context Menu"];
   id<NSMenuItem> item;
 
@@ -2110,6 +2428,9 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
 
 - (void)mouseDown:(NSEvent *)e
 {
+  /* A click while composing keeps what was composed. */
+  [self endComposition:YES];
+
   // Check if the click is on a URL — if so, open it in the browser
   NSPoint clickPoint = [self convertPoint:[e locationInWindow] fromView:nil];
   int clickCol = floor((clickPoint.x - border_x) / fx);
@@ -2434,6 +2755,14 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
 
 - (void)closeProgram
 {
+  /* Nothing is left to send a composition to; the input method is told. */
+  if (_marked) {
+    DESTROY(_marked);
+    if ([self window]) {
+      [self _markedTextChanged];
+    }
+    [self tellInputManagerCompositionEnded];
+  }
   if (master_fd == -1)
     return;
   NSDebugLLog(@"pty", @"closing master fd=%i\n", master_fd);
@@ -3040,6 +3369,7 @@ static int handled_mask = (NSDragOperationCopy | NSDragOperationPrivate | NSDrag
   DESTROY(xtermIconTitle);
 
   DESTROY(programPath);
+  DESTROY(_marked);
 
   [super dealloc];
 }
