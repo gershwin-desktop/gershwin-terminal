@@ -24,7 +24,7 @@
 // <PrefsModule>
 + (NSString *)name
 {
-  return @"Display";
+  return _(@"Display");
 }
 
 - init

@@ -1846,17 +1846,17 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
   id<NSMenuItem> item;
 
   // Copy
-  item = [menu addItemWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@""];
+  item = [menu addItemWithTitle:_(@"Copy") action:@selector(copy:) keyEquivalent:@""];
   [item setTarget:self];
   if (selection.length <= 0)
     [item setEnabled:NO];
 
   // Paste
-  item = [menu addItemWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@""];
+  item = [menu addItemWithTitle:_(@"Paste") action:@selector(paste:) keyEquivalent:@""];
   [item setTarget:self];
 
   // Paste Selection
-  item = [menu addItemWithTitle:@"Paste Selection"
+  item = [menu addItemWithTitle:_(@"Paste Selection")
                          action:@selector(pasteSelection:)
                   keyEquivalent:@""];
   [item setTarget:self];
@@ -1866,13 +1866,13 @@ static NSString *TitleWithoutLeadingSymbol(NSString *title)
   [menu addItem:[NSMenuItem separatorItem]];
 
   // Select All
-  item = [menu addItemWithTitle:@"Select All"
+  item = [menu addItemWithTitle:_(@"Select All")
                          action:@selector(selectAll:)
                   keyEquivalent:@""];
   [item setTarget:self];
 
   // Clear Buffer
-  item = [menu addItemWithTitle:@"Clear Buffer"
+  item = [menu addItemWithTitle:_(@"Clear Buffer")
                          action:@selector(clearBuffer:)
                   keyEquivalent:@""];
   [item setTarget:self];

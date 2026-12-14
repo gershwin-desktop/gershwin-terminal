@@ -24,7 +24,7 @@
 // <PrefsModule>
 + (NSString *)name
 {
-  return @"Window";
+  return _(@"Window");
 }
 
 - (NSView *)view

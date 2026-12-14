@@ -146,7 +146,7 @@
 
   [panel setCanChooseDirectories:NO];
   [panel setAllowsMultipleSelection:NO];
-  [panel setTitle:@"Open Shell"];
+  [panel setTitle:_(@"Open Shell")];
   [panel setShowsHiddenFiles:NO];
 
   if ((sessionDir = [Defaults sessionsDirectory]) == nil) {
@@ -247,7 +247,7 @@
     return;
 
   panel = [NSSavePanel savePanel];
-  [panel setTitle:@"Save As"];
+  [panel setTitle:_(@"Save As")];
   [panel setShowsHiddenFiles:NO];
 
   // Accessory view
@@ -360,16 +360,16 @@
   if ([self terminalWindowForWindow:[NSApp keyWindow]] == nil) {
     // NSLog(@"Controller: Validate menu: %@: key window is not Terminal",
     //       menuTitle);
-    if ([itemTitle isEqualToString:@"Save"])
+    if ([itemTitle isEqualToString:_(@"Save")])
       return NO;
-    if ([itemTitle isEqualToString:@"Save As..."])
+    if ([itemTitle isEqualToString:_(@"Save As...")])
       return NO;
-    if ([itemTitle isEqualToString:@"Set Title..."])
+    if ([itemTitle isEqualToString:_(@"Set Title...")])
       return NO;
 
-    if ([menuTitle isEqualToString:@"Font"])
+    if ([menuTitle isEqualToString:_(@"Font")])
       return NO;
-    if ([menuTitle isEqualToString:@"Find"])
+    if ([menuTitle isEqualToString:_(@"Find")])
       return NO;
   }
 
@@ -382,18 +382,18 @@
 - (void)assignFontMenuKeyEquivalents
 {
   NSMenu *mainMenu = [NSApp mainMenu];
-  NSMenu *fontMenu = [[mainMenu itemWithTitle:@"Font"] submenu];
+  NSMenu *fontMenu = [[mainMenu itemWithTitle:_(@"Font")] submenu];
   id<NSMenuItem> item;
 
   if (fontMenu == nil)
     return;
 
-  item = [fontMenu itemWithTitle:@"Larger"];
+  item = [fontMenu itemWithTitle:_(@"Larger")];
   if (item != nil) {
     [item setKeyEquivalent:@"+"];
     [item setKeyEquivalentModifierMask:NSCommandKeyMask];
   }
-  item = [fontMenu itemWithTitle:@"Smaller"];
+  item = [fontMenu itemWithTitle:_(@"Smaller")];
   if (item != nil) {
     [item setKeyEquivalent:@"-"];
     [item setKeyEquivalentModifierMask:NSCommandKeyMask];
@@ -409,10 +409,10 @@
     return;
 
   // Shell menu (effectively the File menu)
-  NSMenu *shellMenu = [[mainMenu itemWithTitle:@"Shell"] submenu];
+  NSMenu *shellMenu = [[mainMenu itemWithTitle:_(@"Shell")] submenu];
   if (shellMenu != nil) {
     // Separator after "Run Command..."
-    id<NSMenuItem> runCmd = [shellMenu itemWithTitle:@"Run Command..."];
+    id<NSMenuItem> runCmd = [shellMenu itemWithTitle:_(@"Run Command...")];
     if (runCmd != nil) {
       NSInteger idx = [shellMenu indexOfItem:runCmd];
       if (idx >= 0 && idx + 1 < [shellMenu numberOfItems]) {
@@ -420,7 +420,7 @@
       }
     }
     // Separator after "Save As..."
-    id<NSMenuItem> saveAs = [shellMenu itemWithTitle:@"Save As..."];
+    id<NSMenuItem> saveAs = [shellMenu itemWithTitle:_(@"Save As...")];
     if (saveAs != nil) {
       NSInteger idx = [shellMenu indexOfItem:saveAs];
       if (idx >= 0 && idx + 1 < [shellMenu numberOfItems]) {
@@ -432,7 +432,7 @@
       }
     }
     // Separator after "Set Title..."
-    id<NSMenuItem> setTitle = [shellMenu itemWithTitle:@"Set Title..."];
+    id<NSMenuItem> setTitle = [shellMenu itemWithTitle:_(@"Set Title...")];
     if (setTitle != nil) {
       NSInteger idx = [shellMenu indexOfItem:setTitle];
       if (idx >= 0 && idx + 1 < [shellMenu numberOfItems]) {
@@ -445,10 +445,10 @@
   }
 
   // Edit menu
-  NSMenu *editMenu = [[mainMenu itemWithTitle:@"Edit"] submenu];
+  NSMenu *editMenu = [[mainMenu itemWithTitle:_(@"Edit")] submenu];
   if (editMenu != nil) {
     // Separator before "Select All" (after Paste Selection)
-    id<NSMenuItem> selectAll = [editMenu itemWithTitle:@"Select All"];
+    id<NSMenuItem> selectAll = [editMenu itemWithTitle:_(@"Select All")];
     if (selectAll != nil) {
       NSInteger idx = [editMenu indexOfItem:selectAll];
       if (idx > 0) {
@@ -459,7 +459,7 @@
       }
     }
     // Separator before "Clear Buffer"
-    id<NSMenuItem> clearBuffer = [editMenu itemWithTitle:@"Clear Buffer"];
+    id<NSMenuItem> clearBuffer = [editMenu itemWithTitle:_(@"Clear Buffer")];
     if (clearBuffer != nil) {
       NSInteger idx = [editMenu indexOfItem:clearBuffer];
       if (idx > 0) {

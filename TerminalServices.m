@@ -26,10 +26,10 @@ static NSDictionary *servicesDictionary = nil;
 
   udServices = [[NSUserDefaults standardUserDefaults] dictionaryForKey:@"TerminalServices"];
   if (udServices == nil && servicesDictionary == nil) {  // no defs, no decision
-    if (NSRunAlertPanel(@"Terminal Services",
-                         @"No services are define. "
-                         @"Would you like to load a set of example services?",
-                         @"Load Examples", @"Don't Load", nil) == NSOKButton) {
+    if (NSRunAlertPanel(_(@"Terminal Services"),
+                         _(@"No services are define. "
+                         @"Would you like to load a set of example services?"),
+                         _(@"Load Examples"), _(@"Don't Load"), nil) == NSOKButton) {
       NSString *dPath = [[NSBundle mainBundle] pathForResource:@"ExampleServices" ofType:@"svcs"];
       servicesDictionary = [[[NSDictionary dictionaryWithContentsOfFile:dPath]
           objectForKey:@"TerminalServices"] copy];
@@ -132,12 +132,12 @@ static NSDictionary *servicesDictionary = nil;
     }
 
     if (![md objectForKey:@"NSSendTypes"] && ![md objectForKey:@"NSReturnTypes"]) {
-      NSRunAlertPanel(@"Terminal Services",
-                       @"Service with name '%@' has neither Send nor"
+      NSRunAlertPanel(_(@"Terminal Services"),
+                       _(@"Service with name '%@' has neither Send nor"
                         " Return values. Please specify '%%s' as command"
                         " parameter or 'Return Output' in 'Execution' block. "
-                        "Services file was not saved.",
-                       @"OK", nil, nil, name);
+                        "Services file was not saved."),
+                       _(@"OK"), nil, nil, name);
       DESTROY(md);
       DESTROY(a);
       return nil;

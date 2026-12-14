@@ -1,0 +1,33 @@
+{
+    "## Comment" = "Do NOT change this file, Gorm maintains it";
+    FirstResponder = {
+	Actions = (
+	    "setAlternateKey:",
+	    "setCharset:",
+	    "setDefault:",
+	    "setEscapeKey:",
+	    "setWindow:",
+	    "showDefault:"
+	);
+	Super = NSObject;
+    };
+    LinuxPrefs = {
+	Actions = (
+	    "setDefault:",
+	    "setCharset:",
+	    "setAlternateKey:",
+	    "setEscapeKey:",
+	    "setWindow:",
+	    "showDefault:"
+	);
+	Outlets = (
+	    charsetBtn,
+	    commandKeyBtn,
+	    escapeKeyBtn,
+	    window,
+	    view,
+	    alternateKeyMtrx
+	);
+	Super = NSObject;
+    };
+}

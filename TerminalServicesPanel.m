@@ -325,11 +325,11 @@
 - (void)updateOutputMatrix
 {
   if ([executeTypeBtn indexOfSelectedItem] == EXEC_IN_BACKGROUND) {
-    [[outputMatrix cellWithTag:0] setTitle:@"Discard Output"];
-    [[outputMatrix cellWithTag:1] setTitle:@"Return Output"];
+    [[outputMatrix cellWithTag:0] setTitle:_(@"Discard Output")];
+    [[outputMatrix cellWithTag:1] setTitle:_(@"Return Output")];
   } else {
-    [[outputMatrix cellWithTag:0] setTitle:@"Idle Window"];
-    [[outputMatrix cellWithTag:1] setTitle:@"New Window"];
+    [[outputMatrix cellWithTag:0] setTitle:_(@"Idle Window")];
+    [[outputMatrix cellWithTag:1] setTitle:_(@"New Window")];
   }
 }
 - (void)updateShellMatrix
@@ -381,10 +381,10 @@
 
     for (NSString *s in serviceList) {
       if ([s isEqualToString:sName]) {
-        NSRunAlertPanel(@"Terminal Services",
-                         @"Service with name \"%@\" already exist."
-                         @" Choose another name for service please.",
-                         @"OK", nil, nil, sName);
+        NSRunAlertPanel(_(@"Terminal Services"),
+                         _(@"Service with name \"%@\" already exist."
+                         @" Choose another name for service please."),
+                         _(@"OK"), nil, nil, sName);
         // TODO: in GNUstep/Workspace. Why focus is not returned to
         // the last key window by default?
         [panel makeKeyAndOrderFront:self];
@@ -521,7 +521,7 @@
 {
   NSSavePanel *savePanel = [NSSavePanel savePanel];
 
-  [savePanel setTitle:@"Save Services"];
+  [savePanel setTitle:_(@"Save Services")];
   [savePanel setShowsHiddenFiles:NO];
 
   // Accessory view

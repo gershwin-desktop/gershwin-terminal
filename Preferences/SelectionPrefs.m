@@ -23,7 +23,7 @@
 // <PrefsModule>
 + (NSString *)name
 {
-  return @"Selection";
+  return _(@"Selection");
 }
 
 - init

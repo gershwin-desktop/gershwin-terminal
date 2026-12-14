@@ -39,7 +39,7 @@ Terminal_OBJC_FILES = \
 	TerminalFinder.m \
 	TerminalIcon.m \
 
-Terminal_LANGUAGES = English
+Terminal_LANGUAGES = English German
 Terminal_LOCALIZED_RESOURCE_FILES = \
 	Localizable.strings \
 	Terminal.gorm \
