@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#import "TMLocalize.h"
 #import <sys/wait.h>
 
 #import "Defaults.h"
@@ -253,7 +254,7 @@
 
   // Accessory view
   if (accView == nil) {
-    [NSBundle loadNibNamed:@"SaveAsAccessory" owner:self];
+    TMLoadNib(@"SaveAsAccessory", self);
     [accView retain];
   }
   [windowPopUp selectItemWithTag:0];  // MainWindow
@@ -478,6 +479,8 @@
 {
   [self assignFontMenuKeyEquivalents];
   [self setupMenuSeparators];
+  /* After the lookups by title above: the menu is in English in Terminal.gorm. */
+  TMLocalize([NSApp mainMenu]);
 
   idleList = [[NSMutableArray alloc] init];
 
@@ -635,8 +638,8 @@
 
   if (twc != nil) {
     [NSApp activateIgnoringOtherApps:YES];
-    alertChoice = NSRunAlertPanel((@"Quit"), (@"Some windows have running commands."), (@"Review"),
-                                   (@"Quit Anyway"), (@"Cancel"));
+    alertChoice = NSRunAlertPanel((NSLocalizedString(@"Quit", nil)), (NSLocalizedString(@"Some windows have running commands.", nil)), (NSLocalizedString(@"Review", nil)),
+                                   (NSLocalizedString(@"Quit Anyway", nil)), (NSLocalizedString(@"Cancel", nil)));
 
     if (alertChoice == NSAlertAlternateReturn) {
       return NSTerminateNow;

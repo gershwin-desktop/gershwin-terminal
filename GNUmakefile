@@ -20,6 +20,7 @@ SUBPROJECTS = Preferences
 Terminal_OBJC_FILES = \
 	main.m \
 	Controller.m \
+	TMLocalize.m \
 	\
 	Defaults.m\
 	\
@@ -40,7 +41,7 @@ Terminal_OBJC_FILES = \
 	TerminalFinder.m \
 	TerminalIcon.m \
 
-Terminal_LANGUAGES = English German
+Terminal_LANGUAGES = English German Japanese
 Terminal_LOCALIZED_RESOURCE_FILES = \
 	Localizable.strings \
 	Terminal.gorm \

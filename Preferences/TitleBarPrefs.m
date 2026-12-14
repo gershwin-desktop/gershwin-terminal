@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #include "TitleBarPrefs.h"
 #import "../TerminalWindow.h"
 
@@ -30,7 +31,7 @@
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"TitleBar" owner:self];
+  TMLoadNib(@"TitleBar", self);
 
   return self;
 }

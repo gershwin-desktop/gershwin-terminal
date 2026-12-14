@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #include "ColorsPrefs.h"
 
 @implementation ColorsPrefs
@@ -30,7 +31,7 @@
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"Colors" owner:self];
+  TMLoadNib(@"Colors", self);
 
   return self;
 }

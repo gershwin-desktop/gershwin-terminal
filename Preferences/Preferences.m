@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #import "../Controller.h"
 #import "Preferences.h"
 
@@ -93,7 +94,7 @@ static Preferences *shared = nil;
 - (void)activatePanel
 {
   if (window == nil) {
-    [NSBundle loadNibNamed:@"PreferencesPanel" owner:self];
+    TMLoadNib(@"PreferencesPanel", self);
   } else {
     [self switchMode:modeBtn];
   }
@@ -102,6 +103,14 @@ static Preferences *shared = nil;
 
 - (void)awakeFromNib
 {
+  NSInteger i;
+
+  /* The modules are found by name: keep each item's English title, as
+     the localizer will translate the titles after loading. */
+  for (i = 0; i < [modeBtn numberOfItems]; i++) {
+    NSMenuItem *item = (NSMenuItem *)[modeBtn itemAtIndex:i];
+    [item setRepresentedObject:[item title]];
+  }
   [window setFrameAutosaveName:@"Preferences"];
   [modeBtn selectItemAtIndex:0];
   [self switchMode:modeBtn];
@@ -112,12 +121,18 @@ static Preferences *shared = nil;
   [window close];
 }
 
+- (NSString *)moduleNameOf:(NSPopUpButton *)button
+{
+  id name = [[button selectedItem] representedObject];
+  return [name isKindOfClass:[NSString class]] ? name : [button titleOfSelectedItem];
+}
+
 - (void)switchMode:(id)sender
 {
   id<PrefsModule> module;
   NSView *moduleView;
 
-  module = [prefModules objectForKey: [sender titleOfSelectedItem]];
+  module = [prefModules objectForKey: [self moduleNameOf:sender]];
   moduleView = [module view];
   if ([modeContentBox contentView] != moduleView) {
     [(NSBox *)modeContentBox setContentView:moduleView];
@@ -143,7 +158,7 @@ static Preferences *shared = nil;
 
   mainWindow = [notif object];
 
-  module = [prefModules objectForKey: [modeBtn titleOfSelectedItem]];
+  module = [prefModules objectForKey: [self moduleNameOf:modeBtn]];
   [module showWindow];
 }
 
