@@ -29,6 +29,8 @@
 #import "Controller.h"
 #import "ShellList.h"
 #import "FolderPath.h"
+#import "SSHURL.h"
+#import "SSHUserPanel.h"
 
 //-----------------------------------------------------------------------------
 // Child shells management
@@ -659,6 +661,11 @@
   NSString *directory;
   TerminalWindowController *twc;
 
+  // A program started with an address as its argument gets it as a file name
+  if ([[filename lowercaseString] hasPrefix:@"ssh:"]) {
+    return [self openSSHURL:[NSURL URLWithString:filename]];
+  }
+
   if ([[filename pathExtension] isEqualToString:@"term"]) {
     [self openStartupFile:filename];
     return YES;
@@ -675,6 +682,69 @@
   [twc showWindow:self];
   // Opening happens before applicationDidFinishLaunching: when the open
   // itself launched us; the folder window must then be the only one.
+  openedFolderAtLaunch = YES;
+  return YES;
+}
+
+// ssh:// addresses, from the network browser or a web page: connect in a new
+// window. The password is not asked here: ssh asks for it in the window, so
+// it never passes through this program or a command line.
+- (BOOL)application:(NSApplication *)sender openURL:(NSURL *)url
+{
+  return [self openSSHURL:url];
+}
+
+- (BOOL)openSSHURL:(NSURL *)url
+{
+  NSUserDefaults *defs = [NSUserDefaults standardUserDefaults];
+  NSMutableDictionary *lastUsers;
+  NSString *host = [url host];
+  NSString *user = TerminalSSHUserOfURL(url);
+  NSString *command;
+  NSString *launcher = [[NSBundle mainBundle] pathForResource:@"terminal-ssh" ofType:nil];
+  Defaults *prefs;
+  TerminalWindowController *twc;
+
+  // Refuse before asking anything when the address could not be used
+  if (launcher == nil || TerminalSSHCommandForURL(url, nil, launcher) == nil) {
+    return NO;
+  }
+  // Remembered per host, so the question is a confirmation next time
+  lastUsers = [NSMutableDictionary dictionary];
+  [lastUsers addEntriesFromDictionary:[defs dictionaryForKey:@"SSHUserNames"]];
+  if (user == nil) {
+    NSString *suggestion = [lastUsers objectForKey:host];
+
+    user = [[[[SSHUserPanel alloc] init] autorelease] runForHost:host
+                                                        suggestion:suggestion ? suggestion : NSUserName()];
+    if (user == nil) {
+      return NO;
+    }
+  }
+  command = TerminalSSHCommandForURL(url, user, launcher);
+  if (command == nil) {
+    NSRunAlertPanel(_(@"Invalid user name"), @"%@", _(@"OK"), nil, nil,
+                    _(@"A user name may only have letters, digits, dots, dashes and underscores."));
+    return NO;
+  }
+  if ([user length] > 0) {
+    [lastUsers setObject:user forKey:host];
+    [defs setObject:lastUsers forKey:@"SSHUserNames"];
+  }
+  twc = [self newWindowWithShellInDirectory:NSHomeDirectory() initialCommand:command];
+  if (twc == nil) {
+    return NO;
+  }
+  // A connection that fails (host unreachable, key refused) must leave its
+  // error on screen: the window only closes when ssh ended without error.
+  prefs = [[Defaults alloc] initEmpty];
+  [prefs setWindowCloseBehavior:WindowCloseOnCleanExit];
+  [[NSNotificationCenter defaultCenter]
+      postNotificationName:TerminalPreferencesDidChangeNotification
+                    object:[twc window]
+                  userInfo:@{@"Preferences" : prefs}];
+  [prefs release];
+  [twc showWindow:self];
   openedFolderAtLaunch = YES;
   return YES;
 }
@@ -939,13 +1009,19 @@
 // default directory).
 - (TerminalWindowController *)newWindowWithShellInDirectory:(NSString *)directory
 {
+  return [self newWindowWithShellInDirectory:directory initialCommand:nil];
+}
+
+- (TerminalWindowController *)newWindowWithShellInDirectory:(NSString *)directory
+                                          initialCommand:(NSString *)command
+{
   TerminalWindowController *twc = [self newWindow];
   int pid;
 
   if (twc == nil)
     return nil;
 
-  pid = [[twc terminalView] runShellInDirectory:directory];
+  pid = [[twc terminalView] runShellInDirectory:directory initialCommand:command];
   [windows setObject:twc forKey:[NSString stringWithFormat:@"%i", pid]];
 
   return twc;

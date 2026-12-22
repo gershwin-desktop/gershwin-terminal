@@ -32,6 +32,8 @@ Terminal_OBJC_FILES = \
 	FlipSide.m \
 	ShellList.m \
 	FolderPath.m \
+	SSHURL.m \
+	SSHUserPanel.m \
 	TerminalView.m \
 	TerminalParser_Linux.m \
 	CharacterWidth.m \
@@ -57,6 +59,7 @@ Terminal_RESOURCE_FILES = \
 	Resources/Terminal.tiff \
 	Resources/ScrollingMach.tiff \
 	Resources/TerminalInfo.plist \
+	Resources/terminal-ssh \
 	Resources/ScrollingOutput.tiff
 
 -include GNUmakefile.preamble

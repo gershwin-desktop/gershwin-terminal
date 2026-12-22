@@ -52,6 +52,8 @@
   id loadAtStartupBtn;
 }
 
+- (BOOL)openSSHURL:(NSURL *)url;
+
 @end
 
 @interface Controller (TerminalController)
@@ -67,6 +69,8 @@
 - (NSArray *)shellList;
 - (BOOL)isProgramClean:(NSString *)program;
 - (TerminalWindowController *)newWindow;
+- (TerminalWindowController *)newWindowWithShellInDirectory:(NSString *)directory
+                                          initialCommand:(NSString *)command;
 - (TerminalWindowController *)newWindowWithShell;
 - (TerminalWindowController *)newWindowWithShellInDirectory:(NSString *)directory;
 - (TerminalWindowController *)newFlipSideWindowWithParent:(unsigned long)parentWindowId

@@ -1,0 +1,8 @@
+{
+    CFBundleURLTypes = (
+        {
+            CFBundleURLName = "Secure Shell";
+            CFBundleURLSchemes = ( ssh );
+        }
+    );
+}

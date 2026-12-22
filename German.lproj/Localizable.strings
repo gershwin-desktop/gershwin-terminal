@@ -53,3 +53,8 @@
 "There is no terminal service called '%@'.\nYour services list is probably out-of-date.\nRun 'make_services' to update it." = "Es gibt keinen Terminal-Dienst namens '%@'.\nIhre Dienstliste ist wahrscheinlich veraltet.\nStarten Sie 'make_services', um sie zu aktualisieren.";
 "Title Bar" = "Titelleiste";
 "Window" = "Fenster";
+"Connect to %@" = "Verbindung mit %@";
+"User name for the remote computer:" = "Benutzername auf dem entfernten Computer:";
+"Connect" = "Verbinden";
+"Invalid user name" = "Ung\U00fcltiger Benutzername";
+"A user name may only have letters, digits, dots, dashes and underscores." = "Ein Benutzername darf nur Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche enthalten.";

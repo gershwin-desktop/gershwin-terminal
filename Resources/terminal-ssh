@@ -1,0 +1,105 @@
+#!/bin/sh
+# Copyright (c) 2026 Simon Peter
+# SPDX-License-Identifier: BSD-2-Clause OR GPL-2.0-only
+#
+# Runs ssh to the destination given as the last argument. When the server
+# cannot agree with this ssh on a host key type, key exchange, cipher or MAC
+# because it only offers older ones, ssh refuses and names what the server
+# offers. This script reads that and allows exactly those algorithms for this
+# one connection, so an old computer is reachable without editing
+# ~/.ssh/config. Every other failure is left to ssh itself, to show.
+#
+# usage: terminal-ssh [ssh options] destination
+
+hostkey=""
+kex=""
+ciphers=""
+macs=""
+pubkey=""
+tries=0
+
+# Words the algorithm lists may be made of; ssh's message is data, and the
+# lists end up in options, so anything else stops the search.
+plain_list() {
+  case "$1" in
+    "" | *[!-A-Za-z0-9@.,_+/]*) return 1 ;;
+  esac
+  return 0
+}
+
+# The names of a server's offer that this ssh still knows how to speak. A
+# server may offer more than the installed ssh was built with (ssh-dss, for
+# one); naming such an algorithm makes ssh refuse the whole option.
+supported_of() {
+  query=$1
+  offered=$2
+  known=$(ssh -Q "$query" 2>/dev/null | tr -d '\r')
+  kept=""
+  oldifs=$IFS
+  IFS=,
+  for name in $offered; do
+    if printf '%s\n' "$known" | grep -qx -- "$name"; then
+      kept=${kept:+$kept,}$name
+    fi
+  done
+  IFS=$oldifs
+  printf '%s' "$kept"
+}
+
+run_ssh() {
+  # "probe" asks for nothing but the negotiation, "go" is the real connection
+  mode=$1
+  shift
+  if [ "$mode" = probe ]; then
+    ssh -o BatchMode=yes -o ConnectTimeout=8 -o PreferredAuthentications=none \
+      ${hostkey:+-o} ${hostkey:+"HostKeyAlgorithms=+$hostkey"} \
+      ${kex:+-o} ${kex:+"KexAlgorithms=+$kex"} \
+      ${ciphers:+-o} ${ciphers:+"Ciphers=+$ciphers"} \
+      ${macs:+-o} ${macs:+"MACs=+$macs"} \
+      ${pubkey:+-o} ${pubkey:+"PubkeyAcceptedAlgorithms=+$pubkey"} \
+      "$@" true 2>&1 >/dev/null
+  else
+    exec ssh \
+      ${hostkey:+-o} ${hostkey:+"HostKeyAlgorithms=+$hostkey"} \
+      ${kex:+-o} ${kex:+"KexAlgorithms=+$kex"} \
+      ${ciphers:+-o} ${ciphers:+"Ciphers=+$ciphers"} \
+      ${macs:+-o} ${macs:+"MACs=+$macs"} \
+      ${pubkey:+-o} ${pubkey:+"PubkeyAcceptedAlgorithms=+$pubkey"} \
+      "$@"
+  fi
+}
+
+while [ "$tries" -lt 4 ]; do
+  tries=$((tries + 1))
+  reply=$(run_ssh probe "$@")
+  # ssh ends its negotiation message with a carriage return
+  line=$(printf '%s\n' "$reply" | tr -d '\r' |
+    sed -n 's/.*no matching \(host key type\|key exchange method\|cipher\|MAC\) found\. Their offer: \(.*\)$/\1|\2/p' |
+    head -n 1)
+  [ -n "$line" ] || break
+  kind=${line%%|*}
+  offer=${line#*|}
+  plain_list "$offer" || break
+  case "$kind" in
+    "host key type") query=HostKeyAlgorithms ;;
+    "key exchange method") query=kex ;;
+    cipher) query=cipher ;;
+    MAC) query=mac ;;
+  esac
+  offer=$(supported_of "$query" "$offer")
+  # Nothing this ssh can speak: leave it to ssh to say so
+  [ -n "$offer" ] || break
+  case "$kind" in
+    "host key type")
+      hostkey=$offer
+      # An old server's RSA key is also what it checks a login against
+      case ",$offer," in *,ssh-rsa,*) pubkey=ssh-rsa ;; esac ;;
+    "key exchange method") kex=$offer ;;
+    cipher) ciphers=$offer ;;
+    MAC) macs=$offer ;;
+  esac
+  printf 'terminal-ssh: the server only offers older %s (%s); allowing them for this connection.\n' \
+    "$kind" "$offer" >&2
+done
+
+run_ssh go "$@"
