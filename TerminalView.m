@@ -32,6 +32,7 @@
 #  include <sys/types.h>
 #  include <sys/ioctl.h>
 #  include <termios.h>
+#  include <util.h>      /* forkpty */
 #  include <pcap.h>
 #  define TCSETS TIOCSETA
 #elif defined(__FreeBSD__)
