@@ -14,8 +14,11 @@ t_Selection_OBJC_FILES += ../../Defaults.m \
 
 t_Selection_TOOL_LIBS += -lgnustep-gui -lutil -lX11
 
+# libc's iconv, unless GNU libiconv's header is installed (see ../../GNUmakefile.preamble).
 ifeq ($(findstring freebsd,$(GNUSTEP_TARGET_OS)),freebsd)
+ifneq ($(wildcard /usr/local/include/iconv.h),)
 t_Selection_TOOL_LIBS += -liconv
+endif
 endif
 ifeq ($(findstring openbsd,$(GNUSTEP_TARGET_OS)),openbsd)
 t_Selection_TOOL_LIBS += -liconv
@@ -29,8 +32,11 @@ t_WindowScale_OBJC_FILES += ../../Defaults.m \
 
 t_WindowScale_TOOL_LIBS += -lgnustep-gui -lutil -lX11
 
+# libc's iconv, unless GNU libiconv's header is installed (see ../../GNUmakefile.preamble).
 ifeq ($(findstring freebsd,$(GNUSTEP_TARGET_OS)),freebsd)
+ifneq ($(wildcard /usr/local/include/iconv.h),)
 t_WindowScale_TOOL_LIBS += -liconv
+endif
 endif
 ifeq ($(findstring openbsd,$(GNUSTEP_TARGET_OS)),openbsd)
 t_WindowScale_TOOL_LIBS += -liconv
