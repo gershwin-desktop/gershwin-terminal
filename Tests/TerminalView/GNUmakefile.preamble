@@ -20,7 +20,7 @@ ifneq ($(wildcard /usr/local/include/iconv.h),)
 t_Selection_TOOL_LIBS += -liconv
 endif
 endif
-ifeq ($(findstring openbsd,$(GNUSTEP_TARGET_OS)),openbsd)
+ifneq ($(findstring openbsd,$(GNUSTEP_TARGET_OS))$(findstring netbsd,$(GNUSTEP_TARGET_OS)),)
 t_Selection_TOOL_LIBS += -liconv
 endif
 
@@ -38,6 +38,6 @@ ifneq ($(wildcard /usr/local/include/iconv.h),)
 t_WindowScale_TOOL_LIBS += -liconv
 endif
 endif
-ifeq ($(findstring openbsd,$(GNUSTEP_TARGET_OS)),openbsd)
+ifneq ($(findstring openbsd,$(GNUSTEP_TARGET_OS))$(findstring netbsd,$(GNUSTEP_TARGET_OS)),)
 t_WindowScale_TOOL_LIBS += -liconv
 endif
