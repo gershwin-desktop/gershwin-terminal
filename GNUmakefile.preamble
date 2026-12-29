@@ -26,8 +26,13 @@ ADDITIONAL_GUI_LIBS +=
 
 ADDITIONAL_LDFLAGS += -lutil -lX11
 
+# FreeBSD and NextBSD have iconv in libc. GNU libiconv from ports, when it is
+# installed, puts its header in /usr/local/include, which renames the calls to
+# libiconv_*; only then does its library have to be linked.
 ifeq ($(findstring freebsd,$(GNUSTEP_TARGET_OS)),freebsd)
+ifneq ($(wildcard /usr/local/include/iconv.h),)
 ADDITIONAL_LDFLAGS += -liconv
+endif
 endif
 
 # On OpenBSD, iconv is provided by GNU libiconv (its header rewrites iconv_* to
