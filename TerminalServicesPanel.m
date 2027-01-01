@@ -8,6 +8,7 @@
   of the License. See COPYING or main.m for more information.
 */
 
+#import "TMLocalize.h"
 #import "Defaults.h"
 #import "TerminalServices.h"
 #import "TerminalServicesPanel.h"
@@ -105,7 +106,7 @@
 {
   self = [super init];
   if (panel == nil) {
-    if ([NSBundle loadNibNamed:@"TerminalServices" owner:self] == NO) {
+    if (TMLoadNib(@"TerminalServices", self) == NO) {
       NSDebugLLog(@"term", @"Error loading NIB TerminalServices");
       return self;
     }
@@ -148,9 +149,9 @@
   [self updateOutputMatrix];
   [self updateShellMatrix];
 
-  [commandTF setToolTip:@"If selection is to be placed on the command line, \nyou can mark the "
+  [commandTF setToolTip:NSLocalizedString(@"If selection is to be placed on the command line, \nyou can mark the "
                         @"place to put it at with '%s' \n(otherwise it will be appended to the "
-                        @"command line). \nYou can use '%%' to get a real '%'."];
+                        @"command line). \nYou can use '%%' to get a real '%'.", nil)];
 
   [panel setDefaultButtonCell:[okBtn cell]];
 

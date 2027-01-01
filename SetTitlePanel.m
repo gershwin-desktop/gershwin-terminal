@@ -19,6 +19,7 @@
              Called from menu Shell->Set Title...
 */
 
+#import "TMLocalize.h"
 #import "SetTitlePanel.h"
 #import "Controller.h"
 #import "Defaults.h"
@@ -30,7 +31,7 @@
   Defaults *prefs;
 
   if (titlePanel == nil) {
-    [NSBundle loadNibNamed:@"SetTitlePanel" owner:self];
+    TMLoadNib(@"SetTitlePanel", self);
   }
 
   prefs = [[NSApp delegate] preferencesForWindow:[NSApp mainWindow] live:YES];

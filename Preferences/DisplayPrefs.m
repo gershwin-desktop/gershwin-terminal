@@ -17,6 +17,7 @@
 */
 
 #import <../TerminalView.h>
+#include "../TMLocalize.h"
 #import "DisplayPrefs.h"
 
 @implementation DisplayPrefs
@@ -31,7 +32,7 @@
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"Display" owner:self];
+  TMLoadNib(@"Display", self);
 
   return self;
 }

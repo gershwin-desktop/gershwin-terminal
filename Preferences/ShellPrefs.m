@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #import "ShellPrefs.h"
 #import "../Controller.h"
 
@@ -31,7 +32,7 @@
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"Shell" owner:self];
+  TMLoadNib(@"Shell", self);
 
   return self;
 }

@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #import "ActivityPrefs.h"
 
 @implementation ActivityPrefs
@@ -47,7 +48,7 @@
 {
   self = [super init];
 
-  if ([NSBundle loadNibNamed:@"ActivityMonitor" owner:self] == NO) {
+  if (TMLoadNib(@"ActivityMonitor", self) == NO) {
     NSDebugLLog(@"term", @"Failed to load ActivityMonitor NIB.");
   }
 
@@ -112,7 +113,7 @@
 
 - (NSString *)browser:(NSBrowser *)sender titleOfColumn:(NSInteger)column
 {
-  return @"\"Clean\" Commands";
+  return NSLocalizedString(@"\"Clean\" Commands", nil);
 }
 
 - (NSInteger)browser:(NSBrowser *)sender numberOfRowsInColumn:(NSInteger)column

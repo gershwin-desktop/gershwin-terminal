@@ -1,221 +1,264 @@
-/***
-English.lproj/Localizable.strings
-updated by make_strings 2002-12-09 18:39:08 +0100
-add comments above this one
-***/
+/* Controller.m:150 */
+"Open Shell" = "Open Shell";
 
+/* Controller.m:251 */
+"Save As" = "Save As";
 
-/*** Keys found in multiple places ***/
-
-/* File: ServicesParameterWindowController.m:98 */
-/* File: ServicesPrefs.m:653 */
-"Command line:" = "Command line:";
-
-
-/*** Strings from PreferencesWindowController.m ***/
-/* File: PreferencesWindowController.m:78 */
-"Apply and save" = "Apply and save";
-/* File: PreferencesWindowController.m:122 */
-"Preferences" = "Preferences";
-/* File: PreferencesWindowController.m:70 */
-"Revert" = "Revert";
-
-
-/*** Strings from Services.m ***/
-/* File: Services.m:152 */
-"Service aborted by user." = "Service aborted by user.";
-/* File: Services.m:60 */
-"There is no terminal service called '%@'.\nYour services list is probably out-of-date.\nRun 'make_services' to update it."
-= "There is no terminal service called '%@'.\nYour services list is probably out-of-date.\nRun 'make_services' to update it.";
-
-
-/*** Strings from ServicesParameterWindowController.m ***/
-/* File: ServicesParameterWindowController.m:66 */
-"Cancel" = "Cancel";
-/* File: ServicesParameterWindowController.m:74 */
-"OK" = "OK";
-/* File: ServicesParameterWindowController.m:118 */
-"Parameter for service %@" = "Parameter for service %@";
-
-
-/*** Strings from ServicesPrefs.m ***/
-/* File: ServicesPrefs.m:585 */
-"Accept types" = "Accept types";
-/* File: ServicesPrefs.m:499 */
-"Add" = "Add";
-/* File: ServicesPrefs.m:348 */
-"Error importing services" = "Error importing services";
-/* File: ServicesPrefs.m:401 */
-"Export services" = "Export services";
-/* File: ServicesPrefs.m:523 */
-"Export..." = "Export...";
-/* File: ServicesPrefs.m:594 */
-"Filenames" = "Filenames";
-/* File: ServicesPrefs.m:549 */
-"Ignore output" = "Ignore output";
-/* File: ServicesPrefs.m:254 */
-"Import services" = "Import services";
-/* File: ServicesPrefs.m:515 */
-"Import..." = "Import...";
-/* File: ServicesPrefs.m:559 */
-"Input in stdin" = "Input in stdin";
-/* File: ServicesPrefs.m:560 */
-"Input on command line" = "Input on command line";
-/* File: ServicesPrefs.m:640 */
-"Key:" = "Key:";
-/* File: ServicesPrefs.m:627 */
-"Name:" = "Name:";
-/* File: ServicesPrefs.m:558 */
-"No input" = "No input";
-/* File: ServicesPrefs.m:602 */
-"Plain text" = "Plain text";
-/* File: ServicesPrefs.m:507 */
-"Remove" = "Remove";
-/* File: ServicesPrefs.m:550 */
-"Return output" = "Return output";
-/* File: ServicesPrefs.m:568 */
-"Run in background" = "Run in background";
-/* File: ServicesPrefs.m:570 */
-"Run in idle window" = "Run in idle window";
-/* File: ServicesPrefs.m:569 */
-"Run in new window" = "Run in new window";
-/* File: ServicesPrefs.m:468 */
-"Terminal services" = "Terminal services";
-/* File: ServicesPrefs.m:473 */
-"Terminal\nservices" = "Terminal\nservices";
-/* File: ServicesPrefs.m:349 */
-"The file '%@' doesn't contain valid terminal services."
-= "The file '%@' doesn't contain valid terminal services.";
-/* File: ServicesPrefs.m:235 */
-"Unnamed service" = "Unnamed service";
-
-
-/*** Strings from TerminalParser_LinuxPrefs.m ***/
-/* File: TerminalParser_LinuxPrefs.m:103 */
-"'linux' terminal parser" = "'linux' terminal parser";
-/* File: TerminalParser_LinuxPrefs.m:108 */
-"'linux'\nparser" = "'linux'\nparser";
-/* File: TerminalParser_LinuxPrefs.m:151 */
-"Character set:" = "Character set:";
-/* File: TerminalParser_LinuxPrefs.m:43 */
-"Chinese" = "Chinese";
-/* File: TerminalParser_LinuxPrefs.m:44 */
-"Custom, leave unchanged" = "Custom, leave unchanged";
-/* File: TerminalParser_LinuxPrefs.m:42 */
-"East Europe, latin2" = "East Europe, latin2";
-/* File: TerminalParser_LinuxPrefs.m:40 */
-"UTF-8" = "UTF-8";
-/* File: TerminalParser_LinuxPrefs.m:41 */
-"West Europe, latin1" = "West Europe, latin1";
-
-
-/*** Strings from TerminalView.m ***/
-/* File: TerminalView.m:1623 */
-"Unable to fork: %m." = "Unable to fork: %m.";
-/* File: TerminalView.m:1611 */
-"Unable to open pipe for input: %m." = "Unable to open pipe for input: %m.";
-/* File: TerminalView.m:1476 */
-"[Process exited]" = "[Process exited]";
-
-
-/*** Strings from TerminalViewPrefs.m ***/
-/* File: TerminalViewPrefs.m:330 */
-"Bold font:" = "Bold font:";
-/* File: TerminalViewPrefs.m:298 */
-"Color:" = "Color:";
-/* File: TerminalViewPrefs.m:277 */
-"Cursor" = "Cursor";
-/* File: TerminalViewPrefs.m:230 */
-/* File: TerminalViewPrefs.m:225 */
-"Display" = "Display";
-/* File: TerminalViewPrefs.m:291 */
-"Filled block" = "Filled block";
-/* File: TerminalViewPrefs.m:319 */
-"Handle wide (multi-cell) glyphs" = "Handle wide (multi-cell) glyphs";
-/* File: TerminalViewPrefs.m:292 */
-"Inverted block" = "Inverted block";
-/* File: TerminalViewPrefs.m:607 */
-/* File: TerminalViewPrefs.m:602 */
-"Keyboard" = "Keyboard";
-/* File: TerminalViewPrefs.m:289 */
-"Line" = "Line";
-/* File: TerminalViewPrefs.m:357 */
-"Normal font:" = "Normal font:";
-/* File: TerminalViewPrefs.m:369 */
-/* File: TerminalViewPrefs.m:342 */
-"Pick font..." = "Pick font...";
-/* File: TerminalViewPrefs.m:255 */
-"Scroll-back length in lines:" = "Scroll-back length in lines:";
-/* File: TerminalViewPrefs.m:651 */
-"Send a double escape for the escape key.\n\nThis means that the escape key will be\nrecognized faster by many programs, but\nyou can't use it as a substitute for meta."
-= "Send a double escape for the escape key.\n\nThis means that the escape key will be\nrecognized faster by many programs, but\nyou can't use it as a substitute for meta.";
-/* File: TerminalViewPrefs.m:492 */
-/* File: TerminalViewPrefs.m:487 */
-"Shell" = "Shell";
-/* File: TerminalViewPrefs.m:527 */
-"Shell:" = "Shell:";
-/* File: TerminalViewPrefs.m:515 */
-"Start as login-shell" = "Start as login-shell";
-/* File: TerminalViewPrefs.m:290 */
-"Stroked block" = "Stroked block";
-/* File: TerminalViewPrefs.m:282 */
-"Style:" = "Style:";
-/* File: TerminalViewPrefs.m:634 */
-"Treat the command key as meta.\n\nNote that with this enabled, you won't be\nable to access menu entries with the\nkeyboard."
-= "Treat the command key as meta.\n\nNote that with this enabled, you won't be\nable to access menu entries with the\nkeyboard.";
-
-
-/*** Strings from TerminalWindow.m ***/
-/* File: TerminalWindow.m:192 */
-/* File: TerminalWindow.m:188 */
-" (idle)" = " (idle)";
-
-
-/*** Strings from TerminalWindowPrefs.m ***/
-/* File: TerminalWindowPrefs.m:192 */
-"Add top and bottom border" = "Add top and bottom border";
-/* File: TerminalWindowPrefs.m:143 */
-"Close new windows when idle" = "Close new windows when idle";
-/* File: TerminalWindowPrefs.m:156 */
-"Default size" = "Default size";
-/* File: TerminalWindowPrefs.m:144 */
-"Don't close new windows" = "Don't close new windows";
-/* File: TerminalWindowPrefs.m:169 */
-"Height:" = "Height:";
-/* File: TerminalWindowPrefs.m:112 */
-"Terminal Window" = "Terminal Window";
-/* File: TerminalWindowPrefs.m:117 */
-"Terminal\nWindow" = "Terminal\nWindow";
-/* File: TerminalWindowPrefs.m:160 */
-"Width:" = "Width:";
-
-
-/*** Strings from main.m ***/
-/* File: main.m:157 */
-"Benchmark" = "Benchmark";
-/* File: main.m:191 */
-"Close" = "Close";
-/* File: main.m:180 */
-"Copy" = "Copy";
-/* File: main.m:177 */
-"Cut" = "Cut";
-/* File: main.m:186 */
-"Edit" = "Edit";
-/* File: main.m:203 */
-"Hide" = "Hide";
-/* File: main.m:159 */
-"Info" = "Info";
-/* File: main.m:153 */
-"Info..." = "Info...";
-/* File: main.m:171 */
-"New terminal" = "New terminal";
-/* File: main.m:183 */
-"Paste" = "Paste";
-/* File: main.m:155 */
-"Preferences..." = "Preferences...";
-/* File: main.m:207 */
+/* Controller.m:640 */
 "Quit" = "Quit";
-/* File: main.m:199 */
+
+/* Controller.m:640 */
+"Some windows have running commands." = "Some windows have running commands.";
+
+/* Controller.m:640 */
+"Review" = "Review";
+
+/* Controller.m:641 */
+"Quit Anyway" = "Quit Anyway";
+
+/* Controller.m:641, TerminalWindow.m:541, TerminalWindow.m:557 */
+"Cancel" = "Cancel";
+
+/* Defaults.m:61, Defaults.m:69 */
+"Session Directory" = "Session Directory";
+
+/* Defaults.m:62 */
+"%@ exists and not a directory.\nCheck your home directory layout" = "%@ exists and not a directory.\nCheck your home directory layout";
+
+/* Defaults.m:70 */
+"Error occured while creating directory %@.\nCheck your home directory layout" = "Error occured while creating directory %@.\nCheck your home directory layout";
+
+/* TerminalServices.m:30, TerminalServices.m:136, TerminalServicesPanel.m:385 */
+"Terminal Services" = "Terminal Services";
+
+/* TerminalServices.m:31 */
+"No services are define. Would you like to load a set of example services?" = "No services are define. Would you like to load a set of example services?";
+
+/* TerminalServices.m:33 */
+"Load Examples" = "Load Examples";
+
+/* TerminalServices.m:33 */
+"Don't Load" = "Don't Load";
+
+/* TerminalServices.m:137 */
+"Service with name '%@' has neither Send nor Return values. Please specify '%%s' as command parameter or 'Return Output' in 'Execution' block. Services file was not saved." = "Service with name '%@' has neither Send nor Return values. Please specify '%%s' as command parameter or 'Return Output' in 'Execution' block. Services file was not saved.";
+
+/* TerminalServicesPanel.m:152 */
+"If selection is to be placed on the command line, \nyou can mark the place to put it at with '%s' \n(otherwise it will be appended to the command line). \nYou can use '%%' to get a real '%'." = "If selection is to be placed on the command line, \nyou can mark the place to put it at with '%s' \n(otherwise it will be appended to the command line). \nYou can use '%%' to get a real '%'.";
+
+/* TerminalServicesPanel.m:329 */
+"Discard Output" = "Discard Output";
+
+/* TerminalServicesPanel.m:330 */
+"Return Output" = "Return Output";
+
+/* TerminalServicesPanel.m:332 */
+"Idle Window" = "Idle Window";
+
+/* TerminalServicesPanel.m:333 */
+"New Window" = "New Window";
+
+/* TerminalServicesPanel.m:386 */
+"Service with name \"%@\" already exist. Choose another name for service please." = "Service with name \"%@\" already exist. Choose another name for service please.";
+
+/* TerminalServicesPanel.m:525 */
+"Save Services" = "Save Services";
+
+/* TerminalView.m:2053 */
+"Copy" = "Copy";
+
+/* TerminalView.m:2059 */
+"Paste" = "Paste";
+
+/* TerminalView.m:2063 */
+"Paste Selection" = "Paste Selection";
+
+/* TerminalView.m:2073 */
+"Select All" = "Select All";
+
+/* TerminalView.m:2079 */
+"Clear Buffer" = "Clear Buffer";
+
+/* TerminalWindow.m:538 */
+"A program is still running in this terminal." = "A program is still running in this terminal.";
+
+/* TerminalWindow.m:539 */
+"Closing the window will end it." = "Closing the window will end it.";
+
+/* TerminalWindow.m:542, TerminalWindow.m:556 */
+"Close" = "Close";
+
+/* TerminalWindow.m:554 */
+"A process is running in this terminal." = "A process is running in this terminal.";
+
+/* TerminalWindow.m:555 */
+"Closing this window will terminate it. Are you sure?" = "Closing this window will terminate it. Are you sure?";
+
+/* Preferences/ActivityPrefs.m:116 */
+"\"Clean\" Commands" = "\"Clean\" Commands";
+
+/* Preferences/LinuxPrefs.m:29 */
+"Unicode" = "Unicode";
+
+/* Preferences/LinuxPrefs.m:30 */
+"West Europe, Latin-1" = "West Europe, Latin-1";
+
+/* Preferences/LinuxPrefs.m:31 */
+"East Europe, Latin-2" = "East Europe, Latin-2";
+
+/* Preferences/LinuxPrefs.m:32 */
+"Traditional Chinese" = "Traditional Chinese";
+
+/* Preferences/LinuxPrefs.m:33 */
+"Custom, leave unchanged" = "Custom, leave unchanged";
+
+/* Preferences/StartupPrefs.m:79 */
+"Set Startup File" = "Set Startup File";
+
+/* Preferences/TitleBarPrefs.m:105, Preferences/TitleBarPrefs.m:108 */
+"Default" = "Default";
+
+/* Preferences/TitleBarPrefs.m:113, Preferences/TitleBarPrefs.m:115 */
+"Shell Title" = "Shell Title";
+
+/*** Text of the gorms, translated after loading by TMLocalize ***/
+"Add Arguments" = "Add Arguments";
+"Command:" = "Command:";
+"OK" = "OK";
+"Service:" = "Service:";
+"Find" = "Find";
+"Find:" = "Find:";
+"Next" = "Next";
+"Previous" = "Previous";
+"Ignore Case" = "Ignore Case";
+"Not Found" = "Not Found";
+"Info" = "Info";
+"Linux Console Emulator" = "Linux Console Emulator";
+"What to save:" = "What to save:";
+"Main Window" = "Main Window";
+"All Windows" = "All Windows";
+"Title" = "Title";
+"Open this file when Terminal starts up" = "Open this file when Terminal starts up";
+"Set Title" = "Set Title";
+"New Title:" = "New Title:";
+"Set" = "Set";
+"Info Panel..." = "Info Panel...";
+"Preferences..." = "Preferences...";
+"Benchmark" = "Benchmark";
 "Services" = "Services";
-/* File: main.m:194 */
+"Hide" = "Hide";
+"Shell" = "Shell";
+"Open..." = "Open...";
+"New" = "New";
+"Run Command..." = "Run Command...";
+"Save" = "Save";
+"Save As..." = "Save As...";
+"Set Title..." = "Set Title...";
+"Steal Keys" = "Steal Keys";
+"Edit" = "Edit";
+"Cut" = "Cut";
+"Find Panel..." = "Find Panel...";
+"Find Next" = "Find Next";
+"Find Previous" = "Find Previous";
+"Enter Selection" = "Enter Selection";
+"Jump To Selection" = "Jump To Selection";
+"Font" = "Font";
+"Font Panel..." = "Font Panel...";
+"Bold" = "Bold";
+"Italic" = "Italic";
+"Larger" = "Larger";
+"Smaller" = "Smaller";
+"Copy Font" = "Copy Font";
+"Paste Font" = "Paste Font";
+"Colors..." = "Colors...";
 "Windows" = "Windows";
+"Arrange In Front" = "Arrange In Front";
+"Miniaturize Window" = "Miniaturize Window";
+"Close Window" = "Close Window";
+"Services to Save in this File" = "Services to Save in this File";
+"Command and Key Equivalent" = "Command and Key Equivalent";
+"Accept" = "Accept";
+"Plain text" = "Plain text";
+"Rich text" = "Rich text";
+"Files" = "Files";
+"Use Selection" = "Use Selection";
+"On Cmd Line" = "On Cmd Line";
+"As Input" = "As Input";
+"Execution" = "Execution";
+"No Shell" = "No Shell";
+"Default Shell" = "Default Shell";
+"Run Service in the Background" = "Run Service in the Background";
+"Run Service in a Window" = "Run Service in a Window";
+"Remove" = "Remove";
+"Save..." = "Save...";
+"Activity Monitor" = "Activity Monitor";
+"Activity monitor enabled" = "Activity monitor enabled";
+"Background processes are \"clean\"" = "Background processes are \"clean\"";
+"Add" = "Add";
+"Colors" = "Colors";
+"Window" = "Window";
+"Background" = "Background";
+"Selection" = "Selection";
+"Cursor" = "Cursor";
+"Blinking" = "Blinking";
+"Inverted" = "Inverted";
+"Stroked" = "Stroked";
+"Filled" = "Filled";
+"Line" = "Line";
+"Text" = "Text";
+"Normal" = "Normal";
+"\"Blink\"" = "\"Blink\"";
+"Inverse" = "Inverse";
+"Use Bold Typeface" = "Use Bold Typeface";
+"Set Window" = "Set Window";
+"Show Default" = "Show Default";
+"Set Default" = "Set Default";
+"Display" = "Display";
+"Scrollback Buffer" = "Scrollback Buffer";
+"Enabled" = "Enabled";
+"Length:" = "Length:";
+"lines" = "lines";
+"Unlimited" = "Unlimited";
+"Other Options" = "Other Options";
+"Wrap lines that are too long (rewrap when window resized)" = "Wrap lines that are too long (rewrap when window resized)";
+"Scroll to the bottom of the window when input is received" = "Scroll to the bottom of the window when input is received";
+"Linux Console" = "Linux Console";
+"Character Set" = "Character Set";
+"Unicode (utf-8)" = "Unicode (utf-8)";
+"West Europe, Latin1 (iso-8859-1)" = "West Europe, Latin1 (iso-8859-1)";
+"East Europe, Latin2 (iso-8859-2)" = "East Europe, Latin2 (iso-8859-2)";
+"Chinese (big-5)" = "Chinese (big-5)";
+"Alternate Key" = "Alternate Key";
+"Alternate key generates Escape sequences" = "Alternate key generates Escape sequences";
+"Alternate key genrates special characters" = "Alternate key genrates special characters";
+"Escape Key" = "Escape Key";
+"Send a double Escape" = "Send a double Escape";
+"Title Bar" = "Title Bar";
+"Linux Emulation" = "Linux Emulation";
+"Startup" = "Startup";
+"Selection Settings" = "Selection Settings";
+"Word Selection" = "Word Selection";
+"Consider following characters as part of selected word" = "Consider following characters as part of selected word";
+"Arbitrary Command" = "Arbitrary Command";
+" Read login script" = " Read login script";
+"Shell:" = "Shell:";
+"When Terminal Starts Up" = "When Terminal Starts Up";
+"Do nothing" = "Do nothing";
+"Open the startup file" = "Open the startup file";
+"Create a new shell window" = "Create a new shell window";
+"Auto-Launch" = "Auto-Launch";
+"Hide on Auto-Launch" = "Hide on Auto-Launch";
+"Startup File" = "Startup File";
+"Path:" = "Path:";
+"Set..." = "Set...";
+"Include these Elements" = "Include these Elements";
+"Shell Path" = "Shell Path";
+"Device Name" = "Device Name";
+"Filename" = "Filename";
+"Window Size" = "Window Size";
+"Custom Title" = "Custom Title";
+"Custom Title:" = "Custom Title:";
+"When Shell Exits" = "When Shell Exits";
+"Always close the window" = "Always close the window";
+"Close the window if shell exits cleanly" = "Close the window if shell exits cleanly";
+"Never close the window" = "Never close the window";

@@ -11,6 +11,7 @@
   --------------------------------------------------------------------
 */
 
+#import "TMLocalize.h"
 #import <AppKit/AppKit.h>
 #import "Controller.h"
 #import "TerminalView.h"
@@ -86,7 +87,7 @@ static id sharedFindObject = nil;
 - (void)loadUI
 {
   if (!findTextField) {
-    if (![NSBundle loadNibNamed:@"Find" owner:self]) {
+    if (!TMLoadNib(@"Find", self)) {
       NSDebugLLog(@"term", @"Failed to load Find.gorm");
       NSBeep();
     }

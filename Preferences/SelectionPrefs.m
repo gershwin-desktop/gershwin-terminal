@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #include "SelectionPrefs.h"
 
 @implementation SelectionPrefs
@@ -30,7 +31,7 @@
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"Selection" owner:self];
+  TMLoadNib(@"Selection", self);
 
   return self;
 }

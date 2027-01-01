@@ -8,6 +8,7 @@
   of the License. See COPYING or main.m for more information.
 */
 
+#import "TMLocalize.h"
 #import <AppKit/AppKit.h>
 
 #import "TerminalServices.h"
@@ -434,7 +435,7 @@ static NSDictionary *servicesDictionary = nil;
   int result;
 
   if (addArgsPanel == nil) {
-    if ([NSBundle loadNibNamed:@"AddArguments" owner:self] == NO) {
+    if (TMLoadNib(@"AddArguments", self) == NO) {
       NSDebugLLog(@"term", @"Error loading NIB AddArguments");
       return nil;
     }

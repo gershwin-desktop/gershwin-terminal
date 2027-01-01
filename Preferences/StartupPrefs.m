@@ -16,6 +16,7 @@
   Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
 */
 
+#include "../TMLocalize.h"
 #include "StartupPrefs.h"
 
 @implementation StartupPrefs
@@ -30,7 +31,7 @@
 {
   self = [super init];
 
-  [NSBundle loadNibNamed:@"Startup" owner:self];
+  TMLoadNib(@"Startup", self);
 
   return self;
 }
